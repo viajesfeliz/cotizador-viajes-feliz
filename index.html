@@ -1,0 +1,3868 @@
+<!DOCTYPE html>
+<html lang="es" data-enam="enam">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="author" content="enam" />
+  <title>Cotizador Viajes Feliz Margarita — Rental Car</title>
+
+  <!-- Tipografía corporativa Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Librerías operativas: Lucide Icons, SheetJS (Excel), jsPDF (PDF vectorial) y Supabase JS v2 -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    :root {
+      --vf-navy-dark: #060f24;
+      --vf-navy: #071636;
+      --vf-navy-mid: #0a1d44;
+      --vf-navy-bar: #0b2a5b;
+      --vf-gold: #facc15;
+      --vf-gold-deep: #f5b70a;
+      --vf-sky: #0ea5e9;
+      --vf-enam: "enam";
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+
+    /* Scrollbar sutil */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #e2e8f0; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+
+    /* Estilos específicos de impresión de Perfil (1 sola hoja tamaño carta, formato aprobado) */
+    @media print {
+      @page {
+        size: letter portrait;
+        margin: 8mm;
+      }
+      body {
+        background: #ffffff !important;
+        font-size: 10px !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .no-print,
+      #vf-login-screen,
+      #vf-main-header,
+      #vf-excel-bar,
+      #vf-matrix-panel,
+      #vf-users-panel,
+      #vf-stats-panel,
+      #vf-section-2,
+      #vf-history-section,
+      #vf-right-actions,
+      #vf-editable-toolbar,
+      #vf-quote-doc-header,
+      #vf-quote-client-box,
+      #vf-s3-footer-row,
+      #vf-discount-modal,
+      #vf-toast {
+        display: none !important;
+      }
+      #vf-print-banner {
+        display: flex !important;
+      }
+      #vf-app-shell {
+        display: block !important;
+      }
+      #vf-page-container {
+        padding: 0 !important;
+        max-width: 100% !important;
+      }
+      #vf-workspace {
+        display: block !important;
+      }
+      #vf-col-left,
+      #vf-col-right {
+        display: block !important;
+        width: 100% !important;
+        margin: 0 !important;
+      }
+      .vf-card {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 10px !important;
+        padding: 10px !important;
+        margin-bottom: 8px !important;
+        break-inside: avoid;
+      }
+      input, select, textarea {
+        border: 1px solid #cbd5e1 !important;
+        background: #ffffff !important;
+        padding: 3px 6px !important;
+        font-size: 10px !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-sky-200 selection:text-slate-900">
+
+  <!-- ======================================================================= -->
+  <!-- PANTALLA DE INICIO DE SESIÓN (FORMATO APROBADO)                         -->
+  <!-- ======================================================================= -->
+  <section id="vf-login-screen" class="min-h-screen w-full bg-[#060f24] flex items-center justify-center p-4 sm:p-6">
+    <div class="w-full max-w-4xl bg-white rounded-3xl border-2 border-[#facc15] shadow-2xl overflow-hidden grid grid-cols-1 md:grid-cols-12">
+
+      <!-- Panel Izquierdo Corporativo -->
+      <div class="md:col-span-5 bg-[#071636] text-white p-7 sm:p-8 flex flex-col justify-between gap-6">
+        <div>
+          <div class="mb-5">
+            <img
+              src="https://placehold.co/160x160/ffffff/0b1938?text=VF"
+              alt="Logo Viajes Feliz Margarita"
+              onerror="this.src='https://placehold.co/160x160/ffffff/0b1938?text=VF'"
+              class="vf-logo-img w-24 h-24 rounded-full bg-white p-1 border-2 border-[#facc15] object-contain shadow-lg"
+            />
+          </div>
+
+          <span class="inline-block bg-[#facc15] text-[#071636] text-[11px] font-extrabold tracking-wider uppercase px-3.5 py-1 rounded-full mb-4">
+            SISTEMA DE COTIZACIONES
+          </span>
+
+          <h1 class="text-2xl sm:text-[26px] font-extrabold tracking-tight leading-tight">
+            VIAJES FELIZ MARGARITA
+          </h1>
+          <p class="text-[#facc15] text-xs font-bold mt-1.5">
+            Tu agencia de confianza • RIF: J31647741-0
+          </p>
+
+          <p class="text-slate-300 text-xs sm:text-sm leading-relaxed mt-5">
+            Identifícate para ingresar al cotizador de vehículos. Los usuarios y permisos son administrados por Gerencia Comercial.
+          </p>
+        </div>
+
+        <div class="border-t border-slate-700/70 pt-5 space-y-3 text-xs text-slate-300">
+          <div class="flex items-start gap-2.5">
+            <i data-lucide="shield-check" class="w-4 h-4 text-[#facc15] shrink-0 mt-0.5"></i>
+            <p><strong class="text-white">Gerente Comercial:</strong> Control total exclusivo sobre usuarios, permisos, tarifas, histórico y estadísticas.</p>
+          </div>
+          <div class="flex items-start gap-2.5">
+            <i data-lucide="users" class="w-4 h-4 text-sky-400 shrink-0 mt-0.5"></i>
+            <p><strong class="text-white">Usuarios / Administradores:</strong> Operan según los permisos asignados por Gerencia Comercial.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel Derecho Formulario -->
+      <div class="md:col-span-7 bg-white p-7 sm:p-9 flex flex-col justify-center">
+        <div class="mb-6">
+          <h2 class="text-2xl font-extrabold text-slate-900">Acceso al Cotizador</h2>
+          <p class="text-sm text-slate-500 mt-1">Inicia sesión con tu usuario asignado por Gerencia Comercial.</p>
+        </div>
+
+        <div id="vf-login-error" class="hidden mb-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold px-4 py-3"></div>
+
+        <form id="vf-login-form" class="space-y-4">
+          <div>
+            <label for="vf-login-email" class="block text-xs font-bold text-slate-700 mb-1.5">Correo Electrónico o Usuario</label>
+            <input
+              id="vf-login-email"
+              type="text"
+              autocomplete="username"
+              placeholder="usuario@viajesfeliz.com"
+              class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500"
+            />
+          </div>
+
+          <div>
+            <label for="vf-login-password" class="block text-xs font-bold text-slate-700 mb-1.5">Contraseña</label>
+            <div class="relative">
+              <input
+                id="vf-login-password"
+                type="password"
+                autocomplete="current-password"
+                placeholder="Ingresa tu contraseña"
+                class="w-full rounded-xl border border-slate-300 pl-4 pr-11 py-3 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500"
+              />
+              <button
+                type="button"
+                id="vf-toggle-pass-btn"
+                title="Mostrar u ocultar contraseña"
+                class="absolute inset-y-0 right-0 px-3.5 flex items-center text-slate-400 hover:text-slate-700"
+              >
+                <i data-lucide="eye" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between text-xs pt-1">
+            <label class="inline-flex items-center gap-2 text-slate-600 cursor-pointer select-none">
+              <input id="vf-remember-me" type="checkbox" class="rounded border-slate-300 text-sky-600 focus:ring-sky-500" />
+              <span>Recordar usuario en este dispositivo</span>
+            </label>
+            <button type="button" id="vf-clear-saved-btn" class="font-bold text-sky-600 hover:text-sky-800">
+              Borrar guardado
+            </button>
+          </div>
+
+          <button
+            id="vf-login-submit"
+            type="submit"
+            class="w-full bg-[#071636] hover:bg-[#0b2a5b] disabled:opacity-60 text-white font-bold text-sm py-3.5 rounded-xl shadow-md transition flex items-center justify-center gap-2"
+          >
+            <i data-lucide="arrow-right" class="w-4 h-4 text-[#facc15]"></i>
+            <span>Ingresar al Cotizador</span>
+          </button>
+        </form>
+
+        <!-- Accesos rápidos -->
+        <div class="mt-6 rounded-2xl bg-slate-50 border border-slate-200 p-4">
+          <p class="text-xs font-bold text-slate-600 mb-2.5">Accesos rápidos disponibles (clic para autocompletar usuario):</p>
+          <div id="vf-quick-login-list" class="flex flex-wrap gap-2"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================= -->
+  <!-- APLICACIÓN PRINCIPAL DEL COTIZADOR (ESTÉTICA APROBADA)                  -->
+  <!-- ======================================================================= -->
+  <div id="vf-app-shell" class="hidden min-h-screen flex flex-col">
+    <div id="vf-page-container" class="max-w-[1440px] w-full mx-auto px-3 sm:px-5 py-4 space-y-4 flex-1">
+
+      <!-- Franja visible SOLO al imprimir Perfil Interno (Formato exacto aprobado) -->
+      <div id="vf-print-banner" class="hidden items-center justify-between rounded-xl border border-slate-300 bg-slate-50 px-4 py-2 mb-2 text-xs font-extrabold text-[#071636]">
+        <div>Perfil N°: <span id="vf-print-profile-num">---</span></div>
+        <div>Cotización N°: <span id="vf-print-quote-num">---</span></div>
+        <div>Procesado por: <span id="vf-print-processed-by">---</span></div>
+      </div>
+
+      <!-- CABECERA PRINCIPAL (TARJETA AZUL MARINO REDONDEADA CON 2 FILAS DE BOTONES) -->
+      <header id="vf-main-header" class="bg-[#071636] text-white rounded-2xl shadow-lg px-5 py-4 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
+        <div class="flex items-center gap-3.5">
+          <img
+            src="https://placehold.co/160x160/ffffff/0b1938?text=VF"
+            alt="Logo Viajes Feliz Margarita"
+            onerror="this.src='https://placehold.co/160x160/ffffff/0b1938?text=VF'"
+            class="vf-logo-img w-14 h-14 rounded-full bg-white p-1 border-2 border-[#facc15] object-contain shrink-0"
+          />
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-lg sm:text-xl font-extrabold tracking-tight">VIAJES FELIZ MARGARITA</h1>
+              <span class="bg-[#facc15] text-[#071636] text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full">Rental Car</span>
+            </div>
+            <p class="text-[11px] text-[#facc15] font-bold mt-0.5">
+              Tu agencia de confianza • RIF: J31647741-0
+            </p>
+            <p class="text-[11px] text-slate-300 mt-0.5">
+              Vigencia: <span id="vf-hdr-validity" class="text-slate-100 font-semibold">Cargando...</span> • Tarifas diarias expresadas en USD ($)
+            </p>
+          </div>
+        </div>
+
+        <!-- Botonera derecha en 2 filas exactas -->
+        <div class="flex flex-col items-start xl:items-end gap-2">
+          <!-- Fila 1 -->
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="vf-upload-logo-btn" type="button" class="hidden inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-bold px-3 py-1.5 rounded-xl transition">
+              <i data-lucide="image-plus" class="w-3.5 h-3.5"></i>
+              <span>Subir Logo</span>
+            </button>
+            <input id="vf-logo-input" type="file" accept="image/*" class="hidden" />
+
+            <button id="vf-btn-matrix" type="button" class="hidden inline-flex items-center gap-1.5 bg-[#facc15] hover:bg-[#eab308] text-[#071636] text-xs font-extrabold px-3.5 py-1.5 rounded-xl shadow-sm transition">
+              <i data-lucide="table-2" class="w-3.5 h-3.5"></i>
+              <span>Editor / Matriz Tarifario</span>
+            </button>
+
+            <button id="vf-btn-transfers" type="button" disabled title="Módulo temporalmente inactivo" class="hidden inline-flex items-center gap-1.5 bg-sky-900/50 border border-sky-400/20 text-sky-300/60 text-xs font-bold px-3 py-1.5 rounded-xl cursor-not-allowed">
+              <i data-lucide="bus" class="w-3.5 h-3.5"></i>
+              <span>Traslados</span>
+            </button>
+
+            <button id="vf-btn-lodging" type="button" disabled title="Módulo temporalmente inactivo" class="hidden inline-flex items-center gap-1.5 bg-indigo-900/50 border border-indigo-400/20 text-indigo-300/60 text-xs font-bold px-3 py-1.5 rounded-xl cursor-not-allowed">
+              <i data-lucide="hotel" class="w-3.5 h-3.5"></i>
+              <span>Hospedaje</span>
+            </button>
+
+            <button id="vf-btn-stats" type="button" class="hidden inline-flex items-center gap-1.5 bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-extrabold px-3 py-1.5 rounded-xl shadow-sm transition">
+              <i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i>
+              <span>Estadísticas</span>
+            </button>
+
+            <button id="vf-btn-users" type="button" class="hidden inline-flex items-center gap-1.5 bg-[#f5b70a] hover:bg-[#eab308] text-[#071636] text-xs font-extrabold px-3.5 py-1.5 rounded-xl shadow-sm transition">
+              <i data-lucide="users" class="w-3.5 h-3.5"></i>
+              <span>Usuarios y Permisos</span>
+            </button>
+          </div>
+
+          <!-- Fila 2 -->
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="vf-hdr-hist-btn" type="button" class="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 border border-white/15 text-slate-100 text-xs font-bold px-3 py-1.5 rounded-xl transition">
+              <i data-lucide="history" class="w-3.5 h-3.5 text-sky-300"></i>
+              <span id="vf-hdr-hist-label">Histórico (0)</span>
+            </button>
+
+            <span class="inline-flex items-center gap-1.5 bg-sky-500/15 border border-sky-400/30 text-sky-200 text-xs font-bold px-3 py-1.5 rounded-xl">
+              <i data-lucide="shield-check" class="w-3.5 h-3.5 text-[#facc15]"></i>
+              <span id="vf-hdr-user-badge">Usuario</span>
+            </span>
+
+            <button id="vf-logout-btn" type="button" class="inline-flex items-center gap-1.5 bg-rose-500/15 hover:bg-rose-500/30 border border-rose-400/40 text-rose-200 text-xs font-bold px-3 py-1.5 rounded-xl transition">
+              <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+              <span>Cerrar Sesión</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- BARRA DE BASE DE DATOS EXCEL ENLAZADA -->
+      <div id="vf-excel-bar" class="hidden bg-[#0b2a5b] text-white rounded-2xl p-3 shadow-md">
+        <div class="border border-dashed border-sky-300/40 rounded-xl px-4 py-2.5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-[#facc15] text-[#071636] flex items-center justify-center shrink-0 shadow-sm">
+              <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
+            </div>
+            <div class="text-xs">
+              <div class="text-[10px] font-extrabold tracking-wider text-[#facc15] uppercase">• BASE DE DATOS ENLAZADA:</div>
+              <div class="font-extrabold text-white text-sm leading-tight" id="vf-excel-filename">Tarifario en la nube (Supabase)</div>
+              <div class="flex flex-wrap items-center gap-2 mt-1">
+                <span id="vf-excel-sheet" class="bg-sky-500/25 border border-sky-400/40 text-sky-200 text-[10px] font-extrabold px-2 py-0.5 rounded-md">HOJA: TARIFAS REGULARES</span>
+                <span id="vf-excel-summary" class="text-sky-200/90 text-[11px]">Tarifario vigente (0 vehículos • 5 temporadas activas)</span>
+              </div>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="vf-excel-upload-btn" type="button" class="inline-flex items-center gap-1.5 bg-sky-500 hover:bg-sky-600 text-white text-xs font-extrabold px-4 py-2 rounded-xl shadow-sm transition">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+              <span>Actualizar / Cargar Excel</span>
+            </button>
+            <input id="vf-excel-input" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
+            <button id="vf-excel-template-btn" type="button" class="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 border border-white/25 text-white text-xs font-bold px-4 py-2 rounded-xl transition">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>Descargar Plantilla</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- PANEL: MATRIZ DE TARIFAS DIARIAS Y TEMPORADAS (USD)                 -->
+      <!-- =================================================================== -->
+      <section id="vf-matrix-panel" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2">
+              <i data-lucide="table-2" class="w-5 h-5 text-amber-500"></i>
+              <span>Matriz de Tarifas Diarias y Temporadas (USD)</span>
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">Edite tarifas por temporada, agregue vehículos o ajuste mínimos de días, garantías y políticas.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="vf-matrix-toggle-logs" type="button" class="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-bold px-3.5 py-2 rounded-xl">
+              <i data-lucide="history" class="w-3.5 h-3.5"></i>
+              <span>Historial de Modificaciones</span>
+            </button>
+            <button id="vf-matrix-add-veh" type="button" class="inline-flex items-center gap-1.5 bg-sky-500 hover:bg-sky-600 text-white text-xs font-extrabold px-3.5 py-2 rounded-xl shadow-sm">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span>Nuevo Vehículo</span>
+            </button>
+            <button id="vf-matrix-close-btn" type="button" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-4 py-2 rounded-full border border-slate-200">
+              Cerrar
+            </button>
+          </div>
+        </div>
+
+        <div id="vf-matrix-readonly-note" class="hidden rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold px-4 py-2.5">
+          Modo solo lectura: no tienes permiso para editar la matriz tarifaria. Solicita autorización a Gerencia Comercial.
+        </div>
+
+        <!-- Historial de modificaciones desplegable -->
+        <div id="vf-mod-logs-box" class="hidden rounded-xl border border-slate-200 p-4 bg-slate-50/70">
+          <h3 class="text-xs font-extrabold text-slate-800 uppercase mb-2">Historial de Modificaciones</h3>
+          <ul id="vf-mod-logs-list" class="space-y-1 text-xs text-slate-600 max-h-36 overflow-y-auto"></ul>
+        </div>
+
+        <!-- Tabla de Matriz -->
+        <div class="overflow-x-auto rounded-2xl border border-slate-200">
+          <table class="w-full text-xs text-left">
+            <thead class="bg-[#071636] text-white">
+              <tr>
+                <th class="px-4 py-3">Vehículo</th>
+                <th class="px-3 py-3">Categoría</th>
+                <th class="px-2 py-3 text-center">Baja</th>
+                <th class="px-2 py-3 text-center">Alta Dic-Ene</th>
+                <th class="px-2 py-3 text-center">Carnaval</th>
+                <th class="px-2 py-3 text-center">Sem. Santa</th>
+                <th class="px-2 py-3 text-center">Vacaciones</th>
+                <th class="px-3 py-3 text-center">Acción</th>
+              </tr>
+            </thead>
+            <tbody id="vf-matrix-tbody" class="divide-y divide-slate-200 bg-white"></tbody>
+          </table>
+        </div>
+
+        <!-- Bloques de Mínimo de Días y Depósito de Garantía (2 tarjetas lado a lado) -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="rounded-2xl border border-slate-200 p-4 bg-white space-y-3">
+            <h3 class="text-xs font-extrabold text-slate-800">Mínimo de Días por Temporada (Según Archivo Cargado)</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
+              <div class="rounded-xl border border-slate-200 p-2 bg-slate-50/50">
+                <label class="block text-[10px] font-bold text-slate-500 mb-1">Temporada Baja</label>
+                <input id="vf-min-baja" type="number" min="1" class="w-full rounded-lg border border-slate-300 px-2 py-1 text-xs font-bold bg-white" />
+              </div>
+              <div class="rounded-xl border border-slate-200 p-2 bg-slate-50/50">
+                <label class="block text-[10px] font-bold text-slate-500 mb-1">Alta Dic-Ene</label>
+                <input id="vf-min-alta" type="number" min="1" class="w-full rounded-lg border border-slate-300 px-2 py-1 text-xs font-bold bg-white" />
+              </div>
+              <div class="rounded-xl border border-slate-200 p-2 bg-slate-50/50">
+                <label class="block text-[10px] font-bold text-slate-500 mb-1">Carnaval</label>
+                <input id="vf-min-carnaval" type="number" min="1" class="w-full rounded-lg border border-slate-300 px-2 py-1 text-xs font-bold bg-white" />
+              </div>
+              <div class="rounded-xl border border-slate-200 p-2 bg-slate-50/50">
+                <label class="block text-[10px] font-bold text-slate-500 mb-1">Semana Santa</label>
+                <input id="vf-min-ssanta" type="number" min="1" class="w-full rounded-lg border border-slate-300 px-2 py-1 text-xs font-bold bg-white" />
+              </div>
+              <div class="rounded-xl border border-slate-200 p-2 bg-slate-50/50">
+                <label class="block text-[10px] font-bold text-slate-500 mb-1">Vacaciones</label>
+                <input id="vf-min-vacaciones" type="number" min="1" class="w-full rounded-lg border border-slate-300 px-2 py-1 text-xs font-bold bg-white" />
+              </div>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-slate-200 p-4 bg-white space-y-3">
+            <h3 class="text-xs font-extrabold text-slate-800">Depósito de Garantía y Recargos por Categoría (USD)</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+              <div class="rounded-xl border border-slate-200 p-2 bg-slate-50/50">
+                <label class="block text-[10px] font-bold text-slate-500 mb-1">Económico - Temp. Baja</label>
+                <input id="vf-dep-eco-baja" type="number" min="0" class="w-full rounded-lg border border-slate-300 px-2 py-1 text-xs font-bold bg-white" />
+              </div>
+              <div class="rounded-xl border border-slate-200 p-2 bg-slate-50/50">
+                <label class="block text-[10px] font-bold text-slate-500 mb-1">Económico - Temp. Alta</label>
+                <input id="vf-dep-eco-alta" type="number" min="0" class="w-full rounded-lg border border-slate-300 px-2 py-1 text-xs font-bold bg-white" />
+              </div>
+              <div class="rounded-xl border border-slate-200 p-2 bg-slate-50/50">
+                <label class="block text-[10px] font-bold text-slate-500 mb-1">Premium - Temp. Baja</label>
+                <input id="vf-dep-pre-baja" type="number" min="0" class="w-full rounded-lg border border-slate-300 px-2 py-1 text-xs font-bold bg-white" />
+              </div>
+              <div class="rounded-xl border border-slate-200 p-2 bg-slate-50/50">
+                <label class="block text-[10px] font-bold text-slate-500 mb-1">Premium - Temp. Alta</label>
+                <input id="vf-dep-pre-alta" type="number" min="0" class="w-full rounded-lg border border-slate-300 px-2 py-1 text-xs font-bold bg-white" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Condiciones y Políticas del Tarifario (cuadrícula 3x2) -->
+        <div class="rounded-2xl border border-slate-200 p-4 bg-white space-y-3">
+          <h3 class="text-xs font-extrabold text-slate-800">Condiciones y Políticas del Tarifario</h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+            <div class="rounded-xl border border-slate-200 p-2.5 bg-slate-50/40">
+              <label class="block text-[10px] font-bold text-slate-500 mb-1">Recargo Aeropuerto (USD)</label>
+              <input id="vf-fee-airport" type="number" min="0" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-bold bg-white" />
+            </div>
+            <div class="rounded-xl border border-slate-200 p-2.5 bg-slate-50/40">
+              <label class="block text-[10px] font-bold text-slate-500 mb-1">Combustible (USD)</label>
+              <input id="vf-fee-fuel" type="number" min="0" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-bold bg-white" />
+            </div>
+            <div class="rounded-xl border border-slate-200 p-2.5 bg-slate-50/40">
+              <label class="block text-[10px] font-bold text-slate-500 mb-1">Vigencia del Tarifario</label>
+              <input id="vf-policy-validity" type="text" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-semibold bg-white" />
+            </div>
+            <div class="rounded-xl border border-slate-200 p-2.5 bg-slate-50/40">
+              <label class="block text-[10px] font-bold text-slate-500 mb-1">Política Mínimo de Días y Requisitos</label>
+              <input id="vf-policy-requirements" type="text" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white" />
+            </div>
+            <div class="rounded-xl border border-slate-200 p-2.5 bg-slate-50/40">
+              <label class="block text-[10px] font-bold text-slate-500 mb-1">Condiciones Temporada Baja</label>
+              <input id="vf-policy-low" type="text" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white" />
+            </div>
+            <div class="rounded-xl border border-slate-200 p-2.5 bg-slate-50/40">
+              <label class="block text-[10px] font-bold text-slate-500 mb-1">Condiciones Temporada Alta / Festiva</label>
+              <input id="vf-policy-high" type="text" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Botones inferiores de la Matriz -->
+        <div class="flex justify-end gap-2.5 pt-1">
+          <button id="vf-matrix-discard-btn" type="button" class="inline-flex items-center gap-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-bold px-4 py-2 rounded-xl">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            <span>Ignorar Cambios</span>
+          </button>
+          <button id="vf-matrix-save-btn" type="button" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold px-5 py-2 rounded-xl shadow-sm">
+            <i data-lucide="check-circle" class="w-3.5 h-3.5"></i>
+            <span>Guardar Cambios</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- PANEL: GESTIÓN DE USUARIOS Y PERMISOS                               -->
+      <!-- =================================================================== -->
+      <section id="vf-users-panel" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2">
+              <i data-lucide="users" class="w-5 h-5 text-amber-500"></i>
+              <span>Gestión de Usuarios y Permisos</span>
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">Administra los usuarios, roles y catálogo de permisos autorizados por Gerencia Comercial.</p>
+          </div>
+          <button id="vf-users-close-btn" type="button" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-4 py-2 rounded-full border border-slate-200">
+            Cerrar
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- Formulario Usuario + Permisos Autorizados -->
+          <div class="lg:col-span-5 rounded-2xl border border-slate-200 p-4 sm:p-5 bg-white space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 id="vf-user-form-title" class="text-sm font-extrabold text-slate-900">Crear Nuevo Usuario</h3>
+              <button id="vf-user-cancel-edit" type="button" class="hidden text-xs font-bold text-slate-500 hover:text-slate-800">Cancelar edición</button>
+            </div>
+
+            <form id="vf-user-form" class="space-y-3.5">
+              <input id="vf-user-edit-id" type="hidden" value="" />
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Nombre Completo</label>
+                  <input id="vf-u-name" type="text" required placeholder="Ej. María Pérez" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Rol</label>
+                  <select id="vf-u-role" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white font-semibold">
+                    <option value="Usuario">Usuario</option>
+                    <option value="Administrador Operativo">Administrador Operativo</option>
+                    <option value="Gerente Comercial">Gerente Comercial</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Correo Electrónico</label>
+                  <input id="vf-u-email" type="email" required placeholder="usuario@viajesfeliz.com" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Contraseña</label>
+                  <input id="vf-u-password" type="text" placeholder="Asignar / editar contraseña" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs disabled:bg-slate-100 disabled:text-slate-400" />
+                </div>
+              </div>
+
+              <!-- Permisos Autorizados -->
+              <div class="rounded-2xl border border-slate-200 p-3.5 bg-slate-50/60 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-xs font-extrabold text-slate-800">Permisos Autorizados</span>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <button id="vf-perm-create-btn" type="button" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100">Crear permiso</button>
+                    <button id="vf-perm-edit-mode-btn" type="button" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100">Editar permisos</button>
+                    <button id="vf-perm-del-mode-btn" type="button" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100">Eliminar permisos</button>
+                  </div>
+                </div>
+
+                <!-- Formulario inline crear/editar permiso -->
+                <div id="vf-perm-inline-form" class="hidden rounded-xl bg-white border border-sky-200 p-3 space-y-2">
+                  <input id="vf-perm-editing-old-key" type="hidden" value="" />
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <input id="vf-perm-label-input" type="text" placeholder="Nombre visible del permiso" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" />
+                    <input id="vf-perm-key-input" type="text" placeholder="clave_interna (opcional)" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" />
+                  </div>
+                  <div class="flex justify-end gap-2">
+                    <button id="vf-perm-inline-cancel" type="button" class="text-xs font-semibold text-slate-500 px-2.5 py-1">Cancelar</button>
+                    <button id="vf-perm-inline-save" type="button" class="text-xs font-bold bg-[#071636] text-white px-3 py-1 rounded-lg">Guardar permiso</button>
+                  </div>
+                </div>
+
+                <div id="vf-perms-checkboxes" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+              </div>
+
+              <button type="submit" class="w-full bg-[#071636] hover:bg-[#0b2a5b] text-white text-xs font-extrabold py-2.5 rounded-xl transition">
+                Guardar Usuario
+              </button>
+            </form>
+          </div>
+
+          <!-- Tabla de Usuarios (sin columna Permisos; clic en nombre refleja permisos en Permisos Autorizados) -->
+          <div class="lg:col-span-7 overflow-x-auto rounded-2xl border border-slate-200">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-[#071636] text-white">
+                <tr>
+                  <th class="px-4 py-3">Usuario</th>
+                  <th class="px-4 py-3">Rol</th>
+                  <th id="vf-users-th-pass" class="px-4 py-3">Contraseña</th>
+                  <th class="px-4 py-3 text-center">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="vf-users-tbody" class="divide-y divide-slate-200 bg-white"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- PANEL: ESTADÍSTICAS COMERCIALES Y DEMANDA DE FLOTA                  -->
+      <!-- =================================================================== -->
+      <section id="vf-stats-panel" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2">
+              <i data-lucide="bar-chart-3" class="w-5 h-5 text-emerald-600"></i>
+              <span>Estadísticas Comerciales y Demanda de Flota</span>
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">Resumen automático calculado sobre el histórico de operaciones.</p>
+          </div>
+          <button id="vf-stats-close-btn" type="button" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-4 py-2 rounded-full border border-slate-200">
+            Cerrar
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div class="rounded-2xl border border-slate-200 p-4 bg-white">
+            <p class="text-[11px] font-bold text-slate-500">Total Cotizaciones</p>
+            <p id="vf-stat-total" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
+          </div>
+          <div class="rounded-2xl border border-sky-200 p-4 bg-sky-50/50">
+            <p class="text-[11px] font-bold text-sky-700">Enviadas</p>
+            <p id="vf-stat-sent" class="text-2xl font-extrabold text-sky-950 mt-1">0</p>
+          </div>
+          <div class="rounded-2xl border border-emerald-200 p-4 bg-emerald-50/50">
+            <p class="text-[11px] font-bold text-emerald-700">Cerradas (Monto)</p>
+            <p id="vf-stat-closed" class="text-2xl font-extrabold text-emerald-950 mt-1">0 ($0)</p>
+          </div>
+          <div class="rounded-2xl border border-amber-300 p-4 bg-amber-50/60">
+            <p class="text-[11px] font-bold text-amber-800">Monto Total Cotizado</p>
+            <p id="vf-stat-amount" class="text-2xl font-extrabold text-amber-950 mt-1">$0</p>
+          </div>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200 p-4 bg-white">
+          <h3 class="text-xs font-extrabold text-slate-800 mb-3">Demanda por Vehículo</h3>
+          <div id="vf-stat-demand" class="space-y-3 text-xs"></div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- ÁREA DE TRABAJO PRINCIPAL (2 COLUMNAS)                              -->
+      <!-- =================================================================== -->
+      <div id="vf-workspace" class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+
+        <!-- COLUMNA IZQUIERDA (SECCIÓN 1 + SECCIÓN 2) -->
+        <div id="vf-col-left" class="xl:col-span-6 space-y-4">
+
+          <!-- SECCIÓN 1: FECHAS DE ALQUILER (CHECK-IN / CHECK-OUT) -->
+          <section id="vf-section-1" class="vf-card bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="w-6 h-6 rounded-full bg-[#071636] text-white text-xs font-extrabold flex items-center justify-center">1</span>
+                <h2 class="text-sm sm:text-[15px] font-extrabold text-slate-900">Fechas de Alquiler (Check-in / Check-out)</h2>
+              </div>
+              <span id="vf-season-badge" class="bg-sky-50 border border-sky-300 text-sky-700 text-xs font-bold px-3 py-0.5 rounded-full">Temporada Baja</span>
+            </div>
+
+            <!-- Fechas -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="vf-date-in" class="block text-[10px] font-extrabold text-slate-600 uppercase mb-1">FECHA DE RETIRO (IN)</label>
+                <input id="vf-date-in" type="date" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-800 focus:ring-2 focus:ring-sky-500" />
+              </div>
+              <div>
+                <label for="vf-date-out" class="block text-[10px] font-extrabold text-slate-600 uppercase mb-1">FECHA DE DEVOLUCIÓN (OUT)</label>
+                <input id="vf-date-out" type="date" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-800 focus:ring-2 focus:ring-sky-500" />
+              </div>
+            </div>
+
+            <!-- Recuadro de condiciones aplicables -->
+            <div id="vf-season-policy-box" class="rounded-xl border border-sky-200 bg-sky-50/80 p-3 text-xs text-sky-900 space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <div class="font-extrabold flex items-center gap-1.5">
+                  <i data-lucide="alert-triangle" class="w-3.5 h-3.5 shrink-0"></i>
+                  <span id="vf-season-policy-title">Temporada Baja — Condiciones y Políticas Aplicables</span>
+                </div>
+                <span id="vf-season-policy-tag" class="text-[10px] font-extrabold uppercase tracking-wide text-sky-800">TEMPORADA BAJA</span>
+              </div>
+              <p id="vf-season-policy-text" class="text-[11px] leading-relaxed"></p>
+              <p id="vf-min-days-warning" class="hidden text-[11px] font-extrabold text-rose-700 pt-0.5"></p>
+            </div>
+
+            <!-- Atajos de temporada -->
+            <div class="no-print space-y-2">
+              <p class="text-[11px] font-bold text-slate-500">Atajos rápidos de temporadas:</p>
+              <div id="vf-season-buttons" class="flex flex-wrap gap-1.5">
+                <button type="button" data-season="baja" class="vf-season-btn text-xs font-bold px-3 py-1 rounded-lg border transition">Baja</button>
+                <button type="button" data-season="alta" class="vf-season-btn text-xs font-bold px-3 py-1 rounded-lg border transition">Alta Dic-Ene</button>
+                <button type="button" data-season="carnaval" class="vf-season-btn text-xs font-bold px-3 py-1 rounded-lg border transition">Carnaval</button>
+                <button type="button" data-season="ssanta" class="vf-season-btn text-xs font-bold px-3 py-1 rounded-lg border transition">Sem. Santa</button>
+                <button type="button" data-season="vacaciones" class="vf-season-btn text-xs font-bold px-3 py-1 rounded-lg border transition">Vacaciones</button>
+              </div>
+              <div>
+                <span id="vf-days-badge" class="inline-block bg-slate-100 border border-slate-200 text-slate-700 text-[11px] font-bold px-2.5 py-0.5 rounded-lg">Total estadía: 1 día (Mín: 1d)</span>
+              </div>
+            </div>
+
+            <!-- Datos del cliente, entrega, descuentos y adicionales (cuadrícula 2 columnas exacta) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="vf-delivery-place" class="block text-[11px] font-bold text-slate-700 mb-1">Lugar de Entrega y Devolución</label>
+                <select id="vf-delivery-place" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold bg-white">
+                  <option value="Aeropuerto">Aeropuerto</option>
+                  <option value="Porlamar">Porlamar</option>
+                  <option value="Los Robles">Los Robles</option>
+                  <option value="Terminal del ferry Punta de Piedras">Terminal del ferry Punta de Piedras</option>
+                </select>
+              </div>
+              <div>
+                <label for="vf-client-name" class="block text-[11px] font-bold text-slate-700 mb-1">Nombre del Cliente Responsable</label>
+                <input id="vf-client-name" type="text" placeholder="Ej. Carlos Mendoza" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" />
+              </div>
+
+              <div>
+                <label for="vf-client-phone" class="block text-[11px] font-bold text-slate-700 mb-1">Teléfono / WhatsApp Cliente</label>
+                <input id="vf-client-phone" type="text" placeholder="Ej. +58 412 0000000" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" />
+              </div>
+              <div>
+                <label for="vf-client-id" class="block text-[11px] font-bold text-slate-700 mb-1">Cédula del Cliente Responsable (Opcional)</label>
+                <input id="vf-client-id" type="text" placeholder="Ej. V-14.520.310" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" />
+              </div>
+
+              <div>
+                <label for="vf-quote-discount" class="block text-[11px] font-bold text-slate-700 mb-1">Descuento Comercial (%)</label>
+                <select id="vf-quote-discount" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold bg-white"></select>
+              </div>
+              <div>
+                <label for="vf-days-input" class="block text-[11px] font-bold text-slate-700 mb-1">Días de Alquiler</label>
+                <input id="vf-days-input" type="number" min="1" value="1" readonly class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold text-slate-800 bg-slate-50" />
+              </div>
+
+              <div>
+                <label for="vf-extra-concept" class="block text-[11px] font-bold text-slate-700 mb-1">Concepto Adicional (Opcional)</label>
+                <input id="vf-extra-concept" type="text" placeholder="Ej. Silla infantil, GPS o traslado especial" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" />
+              </div>
+              <div>
+                <label for="vf-extra-amount" class="block text-[11px] font-bold text-slate-700 mb-1">Monto Adicional (USD)</label>
+                <input id="vf-extra-amount" type="number" min="0" step="1" value="0" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold" />
+              </div>
+
+              <div>
+                <label for="vf-itinerary" class="block text-[11px] font-bold text-slate-700 mb-1">Itinerario de Viaje (Opcional)</label>
+                <textarea id="vf-itinerary" rows="2" placeholder="Ej. Vuelo llega 10:30 AM, hospedaje en Porlamar..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"></textarea>
+              </div>
+              <div>
+                <label for="vf-admin-notes" class="block text-[11px] font-bold text-slate-700 mb-1">Observaciones (Administración)</label>
+                <textarea id="vf-admin-notes" rows="2" placeholder="Notas importantes para el departamento administrativo..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"></textarea>
+              </div>
+            </div>
+          </section>
+
+          <!-- SECCIÓN 2: SELECCIÓN DE VEHÍCULO (FLOTA DEL TARIFARIO) -->
+          <section id="vf-section-2" class="vf-card bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3.5">
+            <div class="flex items-center gap-2.5">
+              <span class="w-6 h-6 rounded-full bg-[#071636] text-white text-xs font-extrabold flex items-center justify-center">2</span>
+              <h2 class="text-sm sm:text-[15px] font-extrabold text-slate-900">Selección de Vehículo (Flota del Tarifario)</h2>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <button type="button" data-cat="Todos" class="vf-cat-btn text-xs font-bold px-3.5 py-1 rounded-full transition">Todos</button>
+              <button type="button" data-cat="Económico" class="vf-cat-btn text-xs font-bold px-3.5 py-1 rounded-full transition">Económicos</button>
+              <button type="button" data-cat="Premium" class="vf-cat-btn text-xs font-bold px-3.5 py-1 rounded-full transition">Premium</button>
+            </div>
+
+            <div id="vf-vehicles-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+          </section>
+        </div>
+
+        <!-- COLUMNA DERECHA (ACCIONES + COTIZACIÓN EDITABLE + SECCIÓN 3) -->
+        <div id="vf-col-right" class="xl:col-span-6 space-y-4">
+
+          <!-- Botones superiores rápidos -->
+          <div id="vf-right-actions" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button id="vf-btn-whatsapp" type="button" class="inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold py-2.5 px-4 rounded-xl shadow-sm transition">
+              <i data-lucide="message-circle" class="w-4 h-4"></i>
+              <span>Copiar para WhatsApp</span>
+            </button>
+            <button id="vf-btn-print-profile" type="button" class="inline-flex items-center justify-center gap-2 bg-[#071636] hover:bg-[#0b2a5b] text-white text-xs font-extrabold py-2.5 px-4 rounded-xl shadow-sm transition">
+              <i data-lucide="printer" class="w-4 h-4 text-[#facc15]"></i>
+              <span>IMPRIMIR/GUARDAR PERFIL</span>
+            </button>
+          </div>
+
+          <!-- HOJA DE COTIZACIÓN EDITABLE PERSONALIZABLE -->
+          <section class="vf-card bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+            <!-- Barra de herramientas limpia (estética aprobada) -->
+            <div id="vf-editable-toolbar" class="space-y-2.5 border-b border-slate-100 pb-3.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="bg-amber-100 text-amber-800 text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md">EDITABLE</span>
+                  <span class="text-xs font-extrabold text-slate-800">Cotización Editable Personalizable</span>
+                </div>
+                <div class="inline-flex bg-slate-100 rounded-full p-0.5 border border-slate-200">
+                  <button id="vf-lang-es" type="button" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-[#071636] text-white">ES</button>
+                  <button id="vf-lang-en" type="button" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full text-slate-600">EN</button>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="vf-btn-copy-text" type="button" class="inline-flex items-center gap-1.5 bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-xl transition">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                  <span>Copiar Texto</span>
+                </button>
+                <button id="vf-btn-dl-html-es" type="button" class="inline-flex items-center gap-1.5 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-3 py-1.5 rounded-xl shadow-sm transition">
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                  <span>Descargar ES (.HTML)</span>
+                </button>
+                <button id="vf-btn-dl-pdf" type="button" class="inline-flex items-center gap-1.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-3 py-1.5 rounded-xl shadow-sm transition">
+                  <i data-lucide="file-down" class="w-3.5 h-3.5"></i>
+                  <span>Descargar PDF</span>
+                </button>
+                <button id="vf-btn-dl-html-en" type="button" class="inline-flex items-center gap-1.5 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-3 py-1.5 rounded-xl shadow-sm transition">
+                  <i data-lucide="globe" class="w-3.5 h-3.5"></i>
+                  <span>Download EN (.HTML)</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Cabecera de documento COTIZACIÓN -->
+            <div id="vf-quote-doc-header" class="flex flex-wrap items-start justify-between gap-4 pb-4 border-b-2 border-[#071636]">
+              <div class="space-y-2 min-w-[230px]">
+                <div class="flex items-center gap-2">
+                  <span class="w-1 h-5 bg-[#facc15] rounded-full"></span>
+                  <h3 id="vf-q-doc-title" class="text-base font-black text-[#071636] tracking-wide uppercase">COTIZACIÓN</h3>
+                </div>
+                <div class="space-y-1.5 text-xs">
+                  <div class="flex items-center gap-2">
+                    <span id="vf-lbl-qdate" class="w-24 text-[10px] font-bold text-slate-500 uppercase">FECHA:</span>
+                    <input id="vf-q-date" type="text" class="w-36 font-bold text-slate-800 rounded-lg border border-slate-200 px-2.5 py-1 text-xs" />
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span id="vf-lbl-qnum" class="w-24 text-[10px] font-bold text-slate-500 uppercase">COTIZACIÓN N°:</span>
+                    <input id="vf-q-number" type="text" class="w-36 font-extrabold text-[#071636] rounded-lg border-2 border-[#facc15] bg-amber-50/40 px-2.5 py-1 text-xs" />
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span id="vf-lbl-qexp" class="w-24 text-[10px] font-bold text-slate-500 uppercase">VENCIMIENTO:</span>
+                    <input id="vf-q-expiry" type="text" class="w-36 font-bold text-slate-800 rounded-lg border border-slate-200 px-2.5 py-1 text-xs" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="text-right flex flex-col items-end">
+                <img
+                  src="https://placehold.co/160x160/ffffff/0b1938?text=VF"
+                  alt="Logo"
+                  onerror="this.src='https://placehold.co/160x160/ffffff/0b1938?text=VF'"
+                  class="vf-logo-img w-12 h-12 rounded-full border-2 border-[#facc15] p-0.5 object-contain mb-1.5"
+                />
+                <div class="text-xs font-extrabold text-[#071636]">Viajes Feliz Margarita</div>
+                <div class="text-[10px] text-slate-500 font-semibold">RIF: J31647741-0</div>
+                <div class="text-[10px] text-slate-500">Isla de Margarita, Nueva Esparta</div>
+                <div class="text-[10px] font-bold text-sky-600">Tu agencia de confianza</div>
+              </div>
+            </div>
+
+            <!-- Recuadro de Cliente -->
+            <div id="vf-quote-client-box" class="rounded-xl border border-slate-200 bg-slate-50/50 p-3 space-y-2 text-xs">
+              <div id="vf-lbl-qclient" class="text-[10px] font-extrabold text-slate-500 uppercase">CLIENTE</div>
+              <input id="vf-q-client" type="text" class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-bold text-slate-800 text-xs" />
+              <input id="vf-q-location" type="text" value="Isla de Margarita, Nueva Esparta" class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-slate-700 text-xs" />
+              <div class="flex items-center gap-2">
+                <span id="vf-lbl-qdeliv" class="text-[11px] font-bold text-slate-500 shrink-0">Entrega / Devolución:</span>
+                <input id="vf-q-delivery" type="text" class="flex-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-bold text-slate-800 text-xs" />
+              </div>
+            </div>
+
+            <!-- Tabla de ítems (6 columnas exactas de la captura) -->
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
+              <table class="w-full text-[11px]">
+                <thead class="bg-[#071636] text-white">
+                  <tr>
+                    <th id="vf-th-qty" class="px-2.5 py-2 text-left">Cant. Días</th>
+                    <th id="vf-th-desc" class="px-2.5 py-2 text-left">Vehículo</th>
+                    <th id="vf-th-in" class="px-2.5 py-2 text-center">Fecha IN</th>
+                    <th id="vf-th-out" class="px-2.5 py-2 text-center">Fecha OUT</th>
+                    <th id="vf-th-unit" class="px-2.5 py-2 text-right">Precio</th>
+                    <th id="vf-th-total" class="px-2.5 py-2 text-right">Total</th>
+                  </tr>
+                </thead>
+                <tbody id="vf-quote-items-tbody" class="divide-y divide-slate-200 bg-white"></tbody>
+              </table>
+            </div>
+
+            <!-- Resumen de Totales -->
+            <div class="flex justify-end">
+              <div class="w-full sm:w-64 rounded-xl bg-slate-50/70 border border-slate-200 p-3 space-y-1 text-xs">
+                <div class="flex justify-between text-slate-600">
+                  <span id="vf-lbl-sub">Subtotal</span>
+                  <span id="vf-tot-subtotal" class="font-bold text-slate-900">$0</span>
+                </div>
+                <div id="vf-row-disc" class="hidden flex justify-between text-emerald-700">
+                  <span id="vf-lbl-disc">Descuento Comercial</span>
+                  <span id="vf-tot-disc" class="font-bold">-$0</span>
+                </div>
+                <div id="vf-row-dep" class="flex justify-between text-slate-600">
+                  <span id="vf-lbl-dep">Garantía</span>
+                  <span id="vf-tot-dep" class="font-bold text-slate-900">$0</span>
+                </div>
+                <div id="vf-row-dep-disc" class="hidden flex justify-between text-emerald-700">
+                  <span id="vf-lbl-dep-disc">Desc. Garantía</span>
+                  <span id="vf-tot-dep-disc" class="font-bold">-$0</span>
+                </div>
+                <div class="border-t border-slate-300 pt-1.5 mt-1.5 flex justify-between items-center">
+                  <span id="vf-lbl-grand" class="font-extrabold text-[#071636] text-xs">Total a Pagar</span>
+                  <span id="vf-tot-grand" class="font-black text-[#071636] text-base">$0</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Términos y Condiciones -->
+            <div>
+              <label id="vf-lbl-terms" for="vf-q-terms" class="block text-[10px] font-extrabold text-slate-600 uppercase mb-1">TÉRMINOS Y CONDICIONES</label>
+              <textarea id="vf-q-terms" rows="3" class="w-full rounded-xl border border-slate-200 p-2.5 text-[11px] text-slate-700 leading-relaxed bg-slate-50/60"></textarea>
+            </div>
+          </section>
+
+          <!-- SECCIÓN 3: DEPÓSITO DE GARANTÍA Y POLÍTICAS -->
+          <section id="vf-section-3" class="vf-card bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="w-6 h-6 rounded-full bg-[#071636] text-white text-xs font-extrabold flex items-center justify-center">3</span>
+                <h2 class="text-sm sm:text-[15px] font-extrabold text-slate-900">Depósito de Garantía y Políticas</h2>
+              </div>
+              <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer select-none">
+                <input id="vf-include-deposit" type="checkbox" class="rounded border-slate-300 text-sky-600 focus:ring-sky-500" />
+                <span>Sumar garantía al total</span>
+              </label>
+            </div>
+
+            <!-- 2 Tarjetas de Garantía (Económicos y Premium) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div id="vf-card-dep-eco" class="rounded-xl border border-slate-200 p-3 bg-white space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="font-extrabold text-slate-900">Vehículos Económicos — Garantía</div>
+                  <span id="vf-badge-dep-eco" class="hidden bg-sky-600 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-md shrink-0">APLICA ($0)</span>
+                </div>
+                <p id="vf-text-dep-eco" class="text-[11px] text-slate-600 leading-relaxed"></p>
+              </div>
+
+              <div id="vf-card-dep-pre" class="rounded-xl border border-slate-200 p-3 bg-white space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="font-extrabold text-slate-900">Vehículos Premium — Garantía</div>
+                  <span id="vf-badge-dep-pre" class="hidden bg-sky-600 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-md shrink-0">APLICA ($0)</span>
+                </div>
+                <p id="vf-text-dep-pre" class="text-[11px] text-slate-600 leading-relaxed"></p>
+              </div>
+            </div>
+
+            <!-- Descuento en Garantía -->
+            <div class="rounded-xl border border-slate-200 bg-slate-50/50 p-3 grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+              <div>
+                <label for="vf-deposit-discount" class="block text-[11px] font-extrabold text-slate-700 mb-1">Descuento en Garantía (%)</label>
+                <select id="vf-deposit-discount" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold bg-white"></select>
+              </div>
+              <p class="text-[11px] text-slate-600 leading-relaxed">
+                <strong class="text-slate-800">Nota:</strong> Este porcentaje aplica únicamente sobre el monto de garantía. Requiere autorización del CEO o Administración.
+              </p>
+            </div>
+
+            <!-- Política de Mínimo de Días y Requisitos -->
+            <div class="rounded-xl bg-slate-50/70 border border-slate-200 p-3 text-[11px] text-slate-600 leading-relaxed">
+              <strong class="text-slate-800">Política de Mínimo de Días y Requisitos:</strong>
+              <span id="vf-s3-policies-text"></span>
+            </div>
+
+            <!-- Fila Finalizar Cotización -->
+            <div id="vf-s3-footer-row" class="flex flex-wrap items-center justify-between gap-3 pt-1 border-t border-slate-100">
+              <p class="text-[11px] text-slate-500">Guarda la cotización en el histórico de operaciones y deja lista para una nueva.</p>
+              <button id="vf-btn-finalize" type="button" class="inline-flex items-center gap-2 bg-[#071636] hover:bg-[#0b2a5b] text-white font-extrabold text-xs px-5 py-2.5 rounded-xl shadow-sm transition">
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-[#facc15]"></i>
+                <span>Finalizar Cotización</span>
+              </button>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- PIE FIJO: HISTÓRICO DE OPERACIONES                                  -->
+      <!-- =================================================================== -->
+      <section id="vf-history-section" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+        <div>
+          <h2 class="text-base font-extrabold text-slate-900">Histórico de Operaciones</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Consulta, retoma o actualiza el estatus de las cotizaciones guardadas.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="vf-hist-search" type="text" placeholder="Buscar cliente o N°..." class="rounded-xl border border-slate-300 px-3 py-2 text-xs w-52" />
+          <select id="vf-hist-scope" class="rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white font-semibold">
+            <option value="all">Histórico Global</option>
+            <option value="mine">Histórico Propio</option>
+          </select>
+          <select id="vf-hist-status" class="rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white font-semibold">
+            <option value="Todos">Todos los estatus</option>
+            <option value="Cotización">Cotización</option>
+            <option value="Enviada">Enviada</option>
+            <option value="Cerrada">Cerrada</option>
+          </select>
+          <select id="vf-hist-sort" class="rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white font-semibold">
+            <option value="desc">Más recientes</option>
+            <option value="asc">Más antiguas</option>
+          </select>
+          <button id="vf-hist-clear-btn" type="button" class="hidden inline-flex items-center gap-1 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold px-3.5 py-2 rounded-xl">
+            <span>Limpiar Histórico</span>
+          </button>
+        </div>
+
+        <div class="overflow-x-auto rounded-2xl border border-slate-200">
+          <table class="w-full text-xs text-left">
+            <thead class="bg-[#071636] text-white">
+              <tr>
+                <th class="px-4 py-3">Cotización N°</th>
+                <th class="px-4 py-3">Cliente</th>
+                <th class="px-4 py-3">Vehículo</th>
+                <th class="px-4 py-3">Fechas / Días</th>
+                <th class="px-4 py-3 text-right">Total</th>
+                <th class="px-4 py-3">Estatus</th>
+                <th class="px-4 py-3 text-center">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="vf-hist-tbody" class="divide-y divide-slate-200 bg-white"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Pie discreto con firma protegida -->
+      <footer class="no-print text-center text-[11px] text-slate-400 py-2">
+        Viajes Feliz Margarita • Sistema de Cotizaciones Rental Car • <span id="vf-enam-mark" class="font-semibold text-slate-400">enam</span>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL DE AUTORIZACIÓN DE DESCUENTOS (CEO / ADMINISTRACIÓN)              -->
+  <!-- ======================================================================= -->
+  <div id="vf-discount-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full p-6 space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+          <i data-lucide="shield-alert" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">Autorización Requerida</h3>
+          <p id="vf-discount-modal-msg" class="text-xs text-slate-600 mt-1 leading-relaxed">
+            La aplicación de descuentos requiere aprobación previa del <strong>CEO o Departamento de Administración</strong>. ¿Cuentas con esta autorización?
+          </p>
+        </div>
+      </div>
+      <div class="flex flex-col sm:flex-row justify-end gap-2 pt-2">
+        <button id="vf-disc-deny" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">
+          NO, continuar sin descuento
+        </button>
+        <button id="vf-disc-approve" type="button" class="px-4 py-2.5 rounded-xl bg-[#071636] hover:bg-[#0b2a5b] text-white text-xs font-extrabold">
+          SÍ, cuenta con aprobación
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST DE NOTIFICACIONES -->
+  <div id="vf-toast" class="hidden fixed bottom-5 right-5 z-50 bg-[#071636] text-white border border-[#facc15] text-xs font-bold px-4 py-3 rounded-2xl shadow-xl max-w-sm"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================
+      // FIRMA PROTEGIDA ENAM
+      // =========================================================
+      const ENAM_SIG = 'enam';
+      function initEnamObserver() {
+        const enforce = () => {
+          if (document.documentElement.getAttribute('data-enam') !== ENAM_SIG) {
+            document.documentElement.setAttribute('data-enam', ENAM_SIG);
+          }
+          const el = document.getElementById('vf-enam-mark');
+          if (el && el.textContent !== ENAM_SIG) el.textContent = ENAM_SIG;
+        };
+        enforce();
+        try {
+          const obs = new MutationObserver(enforce);
+          obs.observe(document.documentElement, { attributes: true, subtree: true, childList: true });
+        } catch (err) {}
+      }
+
+      // =========================================================
+      // CONFIGURACIÓN Y ESTADO GLOBAL (CONECTADO A SUPABASE RPC)
+      // =========================================================
+      const STORAGE_KEY = 'vf_cotizador_margarita_v3';
+      const SAVED_USER_KEY = 'vf_saved_credentials_v3';
+      const SESSION_TOKEN_KEY = 'vf_session_token_v3';
+
+      const SUPABASE_CONFIG = {
+        enabled: true,
+        url: 'https://gkbnmrihpsccibotdqer.supabase.co',
+        anonKey: 'sb_publishable_bEcEV6kRkRn-CN_XRLUxdg_hX4qRkyg'
+      };
+
+      const supabaseClient = (
+        SUPABASE_CONFIG.enabled &&
+        SUPABASE_CONFIG.url &&
+        SUPABASE_CONFIG.anonKey &&
+        window.supabase &&
+        typeof window.supabase.createClient === 'function'
+      ) ? window.supabase.createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.anonKey) : null;
+
+      let sessionToken = '';
+
+      async function rpcCall(fnName, params) {
+        if (!supabaseClient) throw new Error('Cliente Supabase no disponible.');
+        const { data, error } = await supabaseClient.rpc(fnName, params || {});
+        if (error) throw new Error(error.message || 'Error en operación de Supabase.');
+        return data;
+      }
+
+      const SEASON_LABELS = {
+        baja: 'Temporada Baja',
+        alta: 'Temporada Alta Dic-Ene',
+        carnaval: 'Temporada Carnaval',
+        ssanta: 'Temporada Semana Santa',
+        vacaciones: 'Temporada Vacaciones'
+      };
+
+      const SEASON_LABELS_EN = {
+        baja: 'Low Season',
+        alta: 'High Season Dec-Jan',
+        carnaval: 'Carnival Season',
+        ssanta: 'Easter Week Season',
+        vacaciones: 'Vacation Season'
+      };
+
+      // Tarifas protegidas en Supabase: no se incrustan precios ni políticas fijas en el HTML
+      const DEFAULT_VEHICLES = [];
+
+      const DEFAULT_PERMISSIONS_CATALOG = [
+        { key: 'edit_matrix', label: 'Editar Matriz Tarifaria' },
+        { key: 'view_stats', label: 'Ver Estadísticas' },
+        { key: 'manage_users', label: 'Gestionar Usuarios y Permisos' },
+        { key: 'manage_passwords', label: 'Ver / Editar Contraseñas' },
+        { key: 'upload_excel', label: 'Cargar / Actualizar Excel' },
+        { key: 'upload_logo', label: 'Subir / Cambiar Logo' },
+        { key: 'delete_history', label: 'Eliminar Histórico' }
+      ];
+
+      // Accesos rápidos públicos (solo nombre y correo, sin contraseñas ni datos sensibles)
+      const QUICK_LOGIN_DEFAULTS = [
+        { id: 'u_gc', name: 'Gerente Comercial', email: 'gerenciacomercialfeliz@gmail.com', role: 'Gerente Comercial', permissions: [] },
+        { id: 'u_admin', name: 'Administrador Operativo', email: 'admin@viajesfeliz.com', role: 'Administrador Operativo', permissions: [] },
+        { id: 'u_std1', name: 'Usuario 1', email: 'usuario1@viajesfeliz.com', role: 'Usuario', permissions: [] }
+      ];
+
+      const DEFAULT_STATE = {
+        _author: ENAM_SIG,
+        logo: 'https://placehold.co/160x160/ffffff/0b1938?text=VF',
+        excelFilename: 'Tarifario en la nube (Supabase)',
+        excelSheet: 'TARIFAS REGULARES',
+        vehicles: DEFAULT_VEHICLES,
+        minDays: { baja: 1, alta: 3, carnaval: 3, ssanta: 3, vacaciones: 3 },
+        deposits: { ecoBaja: 0, ecoAlta: 0, preBaja: 0, preAlta: 0 },
+        fees: { airport: 0, fuel: 0 },
+        policies: {
+          validity: '',
+          requirements: '',
+          lowSeason: '',
+          highSeason: ''
+        },
+        permissionsCatalog: DEFAULT_PERMISSIONS_CATALOG,
+        users: QUICK_LOGIN_DEFAULTS,
+        history: [],
+        modLogs: [],
+        quoteCounter: 1,
+        profileCounter: 1
+      };
+
+      function clone(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function normalizeVehicles(list) {
+        if (!Array.isArray(list) || !list.length) return [];
+        return list.map((v, idx) => {
+          const src = v.rates || v.prices || v.tarifas || {};
+          const pick = (k, aliases) => {
+            if (Number(src[k]) > 0) return Number(src[k]);
+            for (let i = 0; i < aliases.length; i++) {
+              if (Number(src[aliases[i]]) > 0) return Number(src[aliases[i]]);
+            }
+            return 0;
+          };
+          return {
+            id: v.id || ('v_' + (idx + 1)),
+            name: v.name || ('Vehículo ' + (idx + 1)),
+            category: v.category === 'Premium' ? 'Premium' : 'Económico',
+            pax: Number(v.pax) || 5,
+            transmission: v.transmission || 'Sincrónica',
+            rates: {
+              baja: pick('baja', ['low', 'tempBaja', 'Baja']),
+              alta: pick('alta', ['high', 'altaDicEne', 'Alta', 'navidad']),
+              carnaval: pick('carnaval', ['Carnaval']),
+              ssanta: pick('ssanta', ['semanaSanta', 'semana_santa', 'SemSanta']),
+              vacaciones: pick('vacaciones', ['Vacaciones', 'vac'])
+            }
+          };
+        });
+      }
+
+      function normalizeUsers(list) {
+        if (!Array.isArray(list) || !list.length) return clone(QUICK_LOGIN_DEFAULTS);
+        return list.map((u, idx) => ({
+          id: u.id || ('u_' + (idx + 1)),
+          name: u.name || 'Usuario',
+          email: (u.email || '').trim().toLowerCase(),
+          password: typeof u.password === 'string' ? u.password : '',
+          role: u.role || 'Usuario',
+          permissions: Array.isArray(u.permissions) ? u.permissions : []
+        }));
+      }
+
+      function loadState() {
+        if (supabaseClient) return clone(DEFAULT_STATE);
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return clone(DEFAULT_STATE);
+          const parsed = JSON.parse(raw);
+          return Object.assign(clone(DEFAULT_STATE), parsed, {
+            vehicles: normalizeVehicles(parsed.vehicles),
+            users: normalizeUsers(parsed.users)
+          });
+        } catch (err) {
+          return clone(DEFAULT_STATE);
+        }
+      }
+
+      let appState = loadState();
+      let currentUser = null;
+      let activeSeason = 'baja';
+      let activeCategory = 'Todos';
+      let selectedVehicleId = '';
+      let quoteLang = 'ES';
+      let matrixDraft = null;
+      let pendingDiscountTarget = null;
+      let prevQuoteDiscount = 0;
+      let prevDepositDiscount = 0;
+      let permEditMode = false;
+      let permDeleteMode = false;
+      let inspectedUserId = '';
+      let currentProfileNum = '';
+      let currentProcessedBy = '';
+      let editingHistoryId = null;
+
+      function saveState() {
+        if (supabaseClient) return;
+        try {
+          appState._author = ENAM_SIG;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        } catch (err) {}
+      }
+
+      async function refreshBootstrapFromCloud() {
+        if (!supabaseClient || !sessionToken) return false;
+        const data = await rpcCall('vfm_get_bootstrap', { p_token: sessionToken });
+        if (!data || !data.user) throw new Error('No se pudo cargar la sesión desde Supabase.');
+
+        const cfg = data.config || {};
+        const catalog = Array.isArray(data.permissionsCatalog) && data.permissionsCatalog.length
+          ? data.permissionsCatalog.slice()
+          : clone(DEFAULT_PERMISSIONS_CATALOG);
+
+        appState = {
+          _author: ENAM_SIG,
+          logo: cfg.logo || DEFAULT_STATE.logo,
+          excelFilename: cfg.excelFilename || DEFAULT_STATE.excelFilename,
+          excelSheet: cfg.excelSheet || DEFAULT_STATE.excelSheet,
+          vehicles: normalizeVehicles(data.vehicles),
+          minDays: Object.assign(clone(DEFAULT_STATE.minDays), cfg.minDays || {}),
+          deposits: Object.assign(clone(DEFAULT_STATE.deposits), cfg.deposits || {}),
+          fees: Object.assign(clone(DEFAULT_STATE.fees), cfg.fees || {}),
+          policies: Object.assign(clone(DEFAULT_STATE.policies), cfg.policies || {}),
+          permissionsCatalog: catalog,
+          users: normalizeUsers(data.users),
+          history: Array.isArray(data.history) ? data.history : [],
+          modLogs: Array.isArray(data.modLogs) ? data.modLogs : [],
+          quoteCounter: Number(cfg.quoteCounter) > 0 ? Number(cfg.quoteCounter) : 1,
+          profileCounter: Number(cfg.profileCounter) > 0 ? Number(cfg.profileCounter) : 1
+        };
+
+        currentUser = {
+          id: data.user.id,
+          name: data.user.name,
+          email: (data.user.email || '').trim().toLowerCase(),
+          role: data.user.role,
+          permissions: Array.isArray(data.user.permissions) ? data.user.permissions : []
+        };
+
+        if (!appState.vehicles.some((v) => v.id === selectedVehicleId)) {
+          selectedVehicleId = appState.vehicles[0] ? appState.vehicles[0].id : '';
+        }
+
+        syncLogoEverywhere();
+        renderQuickLoginButtons();
+        return true;
+      }
+
+      // =========================================================
+      // UTILIDADES GENERALES
+      // =========================================================
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('vf-toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add('hidden'), 3400);
+      }
+
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function formatUSD(n) {
+        const num = Number(n || 0);
+        return Number.isInteger(num) ? ('$' + num.toLocaleString('en-US')) : ('$' + num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+      }
+
+      function formatUSD2(n) {
+        return '$' + Number(n || 0).toFixed(2);
+      }
+
+      function pad2(n) { return String(n).padStart(2, '0'); }
+      function pad4(n) { return String(n).padStart(4, '0'); }
+
+      function getYYYYMM() {
+        const d = new Date();
+        return d.getFullYear() + pad2(d.getMonth() + 1);
+      }
+
+      function formatDateISO(d) {
+        return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+      }
+
+      function formatDateDisplay(d) {
+        return pad2(d.getDate()) + '/' + pad2(d.getMonth() + 1) + '/' + d.getFullYear();
+      }
+
+      function formatISOToDisplay(isoStr) {
+        if (!isoStr || !isoStr.includes('-')) return isoStr || '—';
+        const p = isoStr.split('-');
+        return p.length === 3 ? (p[2] + '/' + p[1] + '/' + p[0]) : isoStr;
+      }
+
+      function hasPerm(permKey) {
+        if (!currentUser) return false;
+        if (currentUser.role === 'Gerente Comercial') return true;
+        return Array.isArray(currentUser.permissions) && currentUser.permissions.includes(permKey);
+      }
+
+      function isGerente() {
+        return currentUser && currentUser.role === 'Gerente Comercial';
+      }
+
+      function isAdminOrGerente() {
+        return currentUser && (currentUser.role === 'Gerente Comercial' || currentUser.role === 'Administrador Operativo');
+      }
+
+      function copyToClipboard(text, successMsg) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast(successMsg || 'Copiado al portapapeles.');
+        } catch (err) {
+          showToast('No se pudo copiar automáticamente.');
+        }
+      }
+
+      function generateNextQuoteNumber() {
+        return 'VFM-' + getYYYYMM() + '-' + pad4(appState.quoteCounter);
+      }
+
+      async function generateNextProfileNumber() {
+        if (supabaseClient && sessionToken) {
+          try {
+            const num = await rpcCall('vfm_next_profile_number', { p_token: sessionToken });
+            if (num) return String(num);
+          } catch (err) {
+            showToast('Aviso: no se pudo obtener correlativo de perfil en la nube.');
+          }
+        }
+        const num = 'PRF-' + getYYYYMM() + '-' + pad4(appState.profileCounter);
+        appState.profileCounter += 1;
+        saveState();
+        return num;
+      }
+
+      function syncLogoEverywhere() {
+        const src = appState.logo || DEFAULT_STATE.logo;
+        document.querySelectorAll('.vf-logo-img').forEach((img) => {
+          img.src = src;
+        });
+      }
+
+      // =========================================================
+      // TEMPORADAS, FECHAS Y CÁLCULOS
+      // =========================================================
+      function detectSeasonFromDate(dateStr) {
+        if (!dateStr) return 'baja';
+        const parts = dateStr.split('-').map(Number);
+        if (parts.length < 3) return 'baja';
+        const m = parts[1];
+        const d = parts[2];
+        if ((m === 12 && d >= 15) || (m === 1 && d <= 15)) return 'alta';
+        if (m === 2 && d >= 10 && d <= 26) return 'carnaval';
+        if ((m === 3 && d >= 25) || (m === 4 && d <= 12)) return 'ssanta';
+        if ((m === 7 && d >= 15) || m === 8 || (m === 9 && d <= 15)) return 'vacaciones';
+        return 'baja';
+      }
+
+      function getDaysCount() {
+        const inVal = document.getElementById('vf-date-in').value;
+        const outVal = document.getElementById('vf-date-out').value;
+        if (!inVal || !outVal) return 1;
+        const d1 = new Date(inVal + 'T00:00:00');
+        const d2 = new Date(outVal + 'T00:00:00');
+        const diff = Math.round((d2 - d1) / 86400000);
+        return diff > 0 ? diff : 1;
+      }
+
+      function getSelectedVehicle() {
+        return appState.vehicles.find((v) => v.id === selectedVehicleId) || appState.vehicles[0] || {
+          id: '',
+          name: 'Sin vehículo',
+          category: 'Económico',
+          pax: 5,
+          transmission: 'Sincrónica',
+          rates: { baja: 0, alta: 0, carnaval: 0, ssanta: 0, vacaciones: 0 }
+        };
+      }
+
+      function getApplicableDepositKey(vehicle, season) {
+        const isPremium = vehicle && vehicle.category === 'Premium';
+        const isLow = season === 'baja';
+        if (isPremium) return isLow ? 'preBaja' : 'preAlta';
+        return isLow ? 'ecoBaja' : 'ecoAlta';
+      }
+
+      function getCalculationData() {
+        const vehicle = getSelectedVehicle();
+        const days = getDaysCount();
+        const dailyRate = Number((vehicle.rates && vehicle.rates[activeSeason]) || 0);
+        const rentalSubtotal = dailyRate * days;
+        const deliveryPlace = document.getElementById('vf-delivery-place').value || 'Aeropuerto';
+        const airportFee = deliveryPlace === 'Aeropuerto' ? Number(appState.fees.airport || 0) : 0;
+        const extraConcept = (document.getElementById('vf-extra-concept').value || '').trim();
+        const extraAmount = Math.max(0, Number(document.getElementById('vf-extra-amount').value || 0));
+
+        const baseSubtotal = rentalSubtotal + airportFee + extraAmount;
+        const quoteDiscPct = Number(document.getElementById('vf-quote-discount').value || 0);
+        const quoteDiscAmount = baseSubtotal * (quoteDiscPct / 100);
+        const netServices = baseSubtotal - quoteDiscAmount;
+
+        const depKey = getApplicableDepositKey(vehicle, activeSeason);
+        const depositBase = Number(appState.deposits[depKey] || 0);
+        const includeDeposit = document.getElementById('vf-include-deposit').checked;
+        const depositDiscPct = Number(document.getElementById('vf-deposit-discount').value || 0);
+        const depositDiscAmount = includeDeposit ? depositBase * (depositDiscPct / 100) : 0;
+        const netDeposit = includeDeposit ? (depositBase - depositDiscAmount) : 0;
+
+        const grandTotal = netServices + netDeposit;
+
+        return {
+          vehicle,
+          days,
+          dailyRate,
+          rentalSubtotal,
+          deliveryPlace,
+          airportFee,
+          extraConcept,
+          extraAmount,
+          baseSubtotal,
+          quoteDiscPct,
+          quoteDiscAmount,
+          depKey,
+          depositBase,
+          includeDeposit,
+          depositDiscPct,
+          depositDiscAmount,
+          netDeposit,
+          grandTotal
+        };
+      }
+
+      function buildDefaultTerms(lang, calc) {
+        const p = appState.policies || {};
+        const minD = Number(appState.minDays[activeSeason] || 1);
+        const ecoDep = activeSeason === 'baja' ? appState.deposits.ecoBaja : appState.deposits.ecoAlta;
+        const preDep = activeSeason === 'baja' ? appState.deposits.preBaja : appState.deposits.preAlta;
+        if (lang === 'EN') {
+          return [
+            `Mandatory minimum rental: ${minD} day(s) in ${SEASON_LABELS_EN[activeSeason]}. Refundable security deposit: ${formatUSD(ecoDep)} (Economy) / ${formatUSD(preDep)} (Premium).`,
+            `Unlimited mileage on Margarita Island. Subject to availability. Airport fee: ${formatUSD2(appState.fees.airport)} • Fuel: ${formatUSD2(appState.fees.fuel)}.`
+          ].join(' ');
+        }
+        const seasonText = activeSeason === 'baja' ? (p.lowSeason || '') : (p.highSeason || '');
+        return `Alquiler mínimo obligatorio: ${minD} día(s) en ${SEASON_LABELS[activeSeason]}. Depósito de garantía reembolsable aplicable: ${formatUSD(ecoDep)} (Económicos) / ${formatUSD(preDep)} (Premium). ${seasonText} Recargo aeropuerto: ${formatUSD2(appState.fees.airport)} • Combustible: ${formatUSD2(appState.fees.fuel)}.`;
+      }
+
+      function updateSeasonUI() {
+        const badge = document.getElementById('vf-season-badge');
+        const box = document.getElementById('vf-season-policy-box');
+        const title = document.getElementById('vf-season-policy-title');
+        const tag = document.getElementById('vf-season-policy-tag');
+        const text = document.getElementById('vf-season-policy-text');
+        const warn = document.getElementById('vf-min-days-warning');
+        const days = getDaysCount();
+        const minD = Number(appState.minDays[activeSeason] || 1);
+        const ecoDep = activeSeason === 'baja' ? appState.deposits.ecoBaja : appState.deposits.ecoAlta;
+        const preDep = activeSeason === 'baja' ? appState.deposits.preBaja : appState.deposits.preAlta;
+
+        document.getElementById('vf-days-badge').textContent = `Total estadía: ${days} ${days === 1 ? 'día' : 'días'} (Mín: ${minD}d)`;
+        document.getElementById('vf-days-input').value = String(days);
+        const sLabel = SEASON_LABELS[activeSeason] || 'Temporada Baja';
+        badge.textContent = sLabel;
+        if (tag) tag.textContent = sLabel.toUpperCase();
+
+        if (activeSeason === 'baja') {
+          badge.className = 'bg-sky-50 border border-sky-300 text-sky-700 text-xs font-bold px-3 py-0.5 rounded-full';
+          box.className = 'rounded-xl border border-sky-200 bg-sky-50/80 p-3 text-xs text-sky-900 space-y-1';
+          if (tag) tag.className = 'text-[10px] font-extrabold uppercase tracking-wide text-sky-800';
+          title.textContent = sLabel + ' — Condiciones y Políticas Aplicables';
+          text.textContent = `Alquiler mínimo obligatorio: ${minD} día(s) en ${sLabel}. Depósito de garantía reembolsable aplicable: ${formatUSD(ecoDep)} (Económicos) / ${formatUSD(preDep)} (Premium). ${appState.policies.lowSeason || ''} • Recargo aeropuerto: ${formatUSD2(appState.fees.airport)} • Combustible: ${formatUSD2(appState.fees.fuel)}.`;
+        } else {
+          badge.className = 'bg-amber-50 border border-amber-300 text-amber-800 text-xs font-bold px-3 py-0.5 rounded-full';
+          box.className = 'rounded-xl border border-amber-200 bg-amber-50/80 p-3 text-xs text-amber-900 space-y-1';
+          if (tag) tag.className = 'text-[10px] font-extrabold uppercase tracking-wide text-amber-800';
+          title.textContent = sLabel + ' — Condiciones y Políticas Aplicables';
+          text.textContent = `Alquiler mínimo obligatorio: ${minD} día(s) en ${sLabel}. Depósito de garantía reembolsable aplicable: ${formatUSD(ecoDep)} (Económicos) / ${formatUSD(preDep)} (Premium). ${appState.policies.highSeason || ''} • Recargo aeropuerto: ${formatUSD2(appState.fees.airport)} • Combustible: ${formatUSD2(appState.fees.fuel)}.`;
+        }
+
+        if (days < minD) {
+          warn.textContent = 'Aviso: Esta temporada requiere un mínimo de ' + minD + ' días (actualmente ' + days + ').';
+          warn.classList.remove('hidden');
+        } else {
+          warn.classList.add('hidden');
+        }
+
+        document.querySelectorAll('.vf-season-btn').forEach((btn) => {
+          const isAct = btn.getAttribute('data-season') === activeSeason;
+          btn.className = isAct
+            ? 'vf-season-btn text-xs font-extrabold px-3 py-1 rounded-lg border-2 border-sky-500 bg-sky-50 text-sky-700 transition'
+            : 'vf-season-btn text-xs font-semibold px-3 py-1 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition';
+        });
+      }
+
+      function renderVehiclesGrid() {
+        const grid = document.getElementById('vf-vehicles-grid');
+        if (!grid) return;
+
+        document.querySelectorAll('.vf-cat-btn').forEach((btn) => {
+          const isAct = btn.getAttribute('data-cat') === activeCategory;
+          btn.className = isAct
+            ? 'vf-cat-btn text-xs font-bold px-3.5 py-1 rounded-full bg-[#071636] text-white transition'
+            : 'vf-cat-btn text-xs font-bold px-3.5 py-1 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+        });
+
+        const list = appState.vehicles.filter((v) => activeCategory === 'Todos' || v.category === activeCategory);
+        if (!list.length) {
+          grid.innerHTML = '<div class="col-span-2 text-center text-xs text-slate-400 py-8">No hay vehículos disponibles en esta categoría.</div>';
+          return;
+        }
+
+        grid.innerHTML = list.map((v) => {
+          const isSel = v.id === selectedVehicleId;
+          const rate = Number((v.rates && v.rates[activeSeason]) || 0);
+          return `
+            <button type="button" data-veh-id="${escapeHtml(v.id)}" class="text-left rounded-2xl border-2 p-3.5 transition ${isSel ? 'border-sky-400 bg-sky-50/40 shadow-sm' : 'border-slate-200 bg-white hover:border-slate-300'}">
+              <div class="flex items-start justify-between gap-2">
+                <span class="inline-block text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md ${v.category === 'Premium' ? 'bg-amber-100 text-amber-800' : 'bg-sky-50 text-sky-700'}">${escapeHtml(v.category)}</span>
+                <div class="text-right leading-none">
+                  <div class="text-base font-black text-[#071636]">$${rate}</div>
+                  <div class="text-[10px] font-semibold text-slate-400 mt-0.5">/día</div>
+                </div>
+              </div>
+              <h3 class="text-sm font-extrabold text-slate-900 mt-1.5">${escapeHtml(v.name)}</h3>
+              <div class="flex items-center justify-between mt-3 pt-2 border-t border-slate-100 text-[11px]">
+                <span class="text-slate-500 font-semibold">${v.pax} pax • ${escapeHtml(v.transmission)}</span>
+                ${isSel ? '<span class="bg-sky-600 text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-md">Elegido</span>' : ''}
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('button[data-veh-id]').forEach((btn) => {
+          btn.onclick = () => {
+            selectedVehicleId = btn.getAttribute('data-veh-id');
+            renderVehiclesGrid();
+            recalculateQuote(false);
+          };
+        });
+      }
+
+      function updateDepositCards(calc) {
+        const isPremium = calc.vehicle && calc.vehicle.category === 'Premium';
+        const ecoCard = document.getElementById('vf-card-dep-eco');
+        const preCard = document.getElementById('vf-card-dep-pre');
+        const ecoBadge = document.getElementById('vf-badge-dep-eco');
+        const preBadge = document.getElementById('vf-badge-dep-pre');
+
+        document.getElementById('vf-text-dep-eco').textContent =
+          `Temp. Baja: $${appState.deposits.ecoBaja} • Temp. Alta: $${appState.deposits.ecoAlta} | Recargo Aeropuerto: $${appState.fees.airport} • Combustible: $${appState.fees.fuel}`;
+        document.getElementById('vf-text-dep-pre').textContent =
+          `Temp. Baja: $${appState.deposits.preBaja} • Temp. Alta: $${appState.deposits.preAlta} | Recargo Aeropuerto: $${appState.fees.airport} • Combustible: $${appState.fees.fuel}`;
+
+        if (!isPremium) {
+          ecoCard.className = 'rounded-xl border-2 border-sky-400 p-3 bg-sky-50/40 space-y-1.5';
+          preCard.className = 'rounded-xl border border-slate-200 p-3 bg-white space-y-1.5';
+          ecoBadge.textContent = 'APLICA ($' + calc.depositBase + ')';
+          ecoBadge.classList.remove('hidden');
+          preBadge.classList.add('hidden');
+        } else {
+          preCard.className = 'rounded-xl border-2 border-sky-400 p-3 bg-sky-50/40 space-y-1.5';
+          ecoCard.className = 'rounded-xl border border-slate-200 p-3 bg-white space-y-1.5';
+          preBadge.textContent = 'APLICA ($' + calc.depositBase + ')';
+          preBadge.classList.remove('hidden');
+          ecoBadge.classList.add('hidden');
+        }
+
+        document.getElementById('vf-s3-policies-text').textContent = appState.policies.requirements || '';
+      }
+
+      function applyQuoteLanguageLabels() {
+        const isEN = quoteLang === 'EN';
+        document.getElementById('vf-lang-es').className = !isEN
+          ? 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-[#071636] text-white'
+          : 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full text-slate-600';
+        document.getElementById('vf-lang-en').className = isEN
+          ? 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-[#071636] text-white'
+          : 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full text-slate-600';
+
+        document.getElementById('vf-q-doc-title').textContent = isEN ? 'QUOTATION' : 'COTIZACIÓN';
+        document.getElementById('vf-lbl-qdate').textContent = isEN ? 'DATE:' : 'FECHA:';
+        document.getElementById('vf-lbl-qnum').textContent = isEN ? 'QUOTE #:' : 'COTIZACIÓN N°:';
+        document.getElementById('vf-lbl-qexp').textContent = isEN ? 'VALID UNTIL:' : 'VENCIMIENTO:';
+        document.getElementById('vf-lbl-qclient').textContent = isEN ? 'CLIENT' : 'CLIENTE';
+        document.getElementById('vf-lbl-qdeliv').textContent = isEN ? 'Pickup / Return:' : 'Entrega / Devolución:';
+        document.getElementById('vf-th-qty').textContent = isEN ? 'Days' : 'Cant. Días';
+        document.getElementById('vf-th-desc').textContent = isEN ? 'Vehicle' : 'Vehículo';
+        document.getElementById('vf-th-in').textContent = isEN ? 'Date IN' : 'Fecha IN';
+        document.getElementById('vf-th-out').textContent = isEN ? 'Date OUT' : 'Fecha OUT';
+        document.getElementById('vf-th-unit').textContent = isEN ? 'Rate' : 'Precio';
+        document.getElementById('vf-th-total').textContent = isEN ? 'Total' : 'Total';
+        document.getElementById('vf-lbl-sub').textContent = isEN ? 'Subtotal' : 'Subtotal';
+        document.getElementById('vf-lbl-dep').textContent = isEN ? 'Security Deposit' : 'Garantía';
+        document.getElementById('vf-lbl-grand').textContent = isEN ? 'Total Due' : 'Total a Pagar';
+        document.getElementById('vf-lbl-terms').textContent = isEN ? 'TERMS & CONDITIONS' : 'TÉRMINOS Y CONDICIONES';
+      }
+
+      function recalculateQuote(forceTerms) {
+        updateSeasonUI();
+        const c = getCalculationData();
+        updateDepositCards(c);
+        applyQuoteLanguageLabels();
+
+        const isEN = quoteLang === 'EN';
+        const clientName = (document.getElementById('vf-client-name').value || '').trim();
+        document.getElementById('vf-q-client').value = clientName || (isEN ? 'Valued Client' : 'Cliente Estimado');
+
+        const delivMapEN = {
+          'Aeropuerto': 'Airport (PMV)',
+          'Porlamar': 'Porlamar',
+          'Los Robles': 'Los Robles',
+          'Terminal del ferry Punta de Piedras': 'Punta de Piedras Ferry Terminal'
+        };
+        document.getElementById('vf-q-delivery').value = isEN ? (delivMapEN[c.deliveryPlace] || c.deliveryPlace) : c.deliveryPlace;
+
+        const inDisp = formatISOToDisplay(document.getElementById('vf-date-in').value);
+        const outDisp = formatISOToDisplay(document.getElementById('vf-date-out').value);
+
+        const rows = [];
+        rows.push({
+          qty: String(c.days),
+          desc: `${c.vehicle.name} (${c.vehicle.category} • ${c.vehicle.pax} Pax) • ${c.vehicle.transmission}`,
+          dateIn: inDisp,
+          dateOut: outDisp,
+          unit: formatUSD(c.dailyRate),
+          total: formatUSD(c.rentalSubtotal)
+        });
+        if (c.airportFee > 0) {
+          rows.push({
+            qty: '1',
+            desc: isEN ? 'Airport Pickup / Return Fee' : 'Recargo Entrega / Devolución en Aeropuerto',
+            dateIn: '—',
+            dateOut: '—',
+            unit: formatUSD(c.airportFee),
+            total: formatUSD(c.airportFee)
+          });
+        }
+        if (c.extraAmount > 0) {
+          rows.push({
+            qty: '1',
+            desc: c.extraConcept || (isEN ? 'Additional Service' : 'Servicio Adicional'),
+            dateIn: '—',
+            dateOut: '—',
+            unit: formatUSD(c.extraAmount),
+            total: formatUSD(c.extraAmount)
+          });
+        }
+
+        const tbody = document.getElementById('vf-quote-items-tbody');
+        tbody.innerHTML = rows.map((r) => `
+          <tr>
+            <td class="px-2.5 py-2 font-bold text-slate-800">${escapeHtml(r.qty)}</td>
+            <td class="px-2.5 py-2 font-bold text-slate-900">${escapeHtml(r.desc)}</td>
+            <td class="px-2.5 py-2 text-center text-slate-600">${escapeHtml(r.dateIn)}</td>
+            <td class="px-2.5 py-2 text-center text-slate-600">${escapeHtml(r.dateOut)}</td>
+            <td class="px-2.5 py-2 text-right font-semibold text-slate-700">${r.unit}</td>
+            <td class="px-2.5 py-2 text-right font-extrabold text-slate-900">${r.total}</td>
+          </tr>
+        `).join('');
+
+        document.getElementById('vf-tot-subtotal').textContent = formatUSD(c.baseSubtotal);
+
+        const rowDisc = document.getElementById('vf-row-disc');
+        if (c.quoteDiscPct > 0) {
+          rowDisc.classList.remove('hidden');
+          document.getElementById('vf-lbl-disc').textContent = (isEN ? 'Discount' : 'Descuento') + ' (' + c.quoteDiscPct + '%)';
+          document.getElementById('vf-tot-disc').textContent = '-' + formatUSD(c.quoteDiscAmount);
+        } else {
+          rowDisc.classList.add('hidden');
+        }
+
+        document.getElementById('vf-tot-dep').textContent = formatUSD(c.includeDeposit ? c.depositBase : 0);
+
+        const rowDepDisc = document.getElementById('vf-row-dep-disc');
+        if (c.includeDeposit && c.depositDiscPct > 0) {
+          rowDepDisc.classList.remove('hidden');
+          document.getElementById('vf-lbl-dep-disc').textContent = (isEN ? 'Deposit Disc.' : 'Desc. Garantía') + ' (' + c.depositDiscPct + '%)';
+          document.getElementById('vf-tot-dep-disc').textContent = '-' + formatUSD(c.depositDiscAmount);
+        } else {
+          rowDepDisc.classList.add('hidden');
+        }
+
+        document.getElementById('vf-tot-grand').textContent = formatUSD(c.grandTotal);
+
+        const termsEl = document.getElementById('vf-q-terms');
+        if (forceTerms || !termsEl.dataset.userEdited) {
+          termsEl.value = buildDefaultTerms(quoteLang, c);
+        }
+      }
+
+      // =========================================================
+      // SALIDAS: WHATSAPP, TEXTO, HTML (ES/EN), PDF E IMPRIMIR PERFIL
+      // =========================================================
+      function buildPlainQuoteText(forWhatsApp) {
+        const c = getCalculationData();
+        const isEN = quoteLang === 'EN';
+        const qNum = document.getElementById('vf-q-number').value || generateNextQuoteNumber();
+        const qDate = document.getElementById('vf-q-date').value || formatDateDisplay(new Date());
+        const qClient = document.getElementById('vf-q-client').value || (isEN ? 'Valued Client' : 'Cliente Estimado');
+        const qDeliv = document.getElementById('vf-q-delivery').value || c.deliveryPlace;
+        const inVal = formatISOToDisplay(document.getElementById('vf-date-in').value);
+        const outVal = formatISOToDisplay(document.getElementById('vf-date-out').value);
+        const b = forWhatsApp ? '*' : '';
+
+        const lines = [
+          `${b}VIAJES FELIZ MARGARITA — RENTAL CAR${b}`,
+          `RIF: J31647741-0`,
+          `${b}${isEN ? 'Quotation' : 'Cotización'}:${b} ${qNum} | ${qDate}`,
+          `${b}${isEN ? 'Client' : 'Cliente'}:${b} ${qClient}`,
+          `${b}${isEN ? 'Vehicle' : 'Vehículo'}:${b} ${c.vehicle.name} (${c.vehicle.transmission}, ${c.vehicle.pax} pax)`,
+          `${b}${isEN ? 'Dates' : 'Fechas'}:${b} ${inVal} → ${outVal} (${c.days} ${isEN ? 'days' : 'días'})`,
+          `${b}${isEN ? 'Pickup/Return' : 'Entrega/Devolución'}:${b} ${qDeliv}`,
+          `${b}${isEN ? 'Daily Rate' : 'Tarifa Diaria'}:${b} ${formatUSD(c.dailyRate)}`,
+          c.airportFee > 0 ? `${b}${isEN ? 'Airport Fee' : 'Recargo Aeropuerto'}:${b} ${formatUSD(c.airportFee)}` : '',
+          c.extraAmount > 0 ? `${b}${c.extraConcept || (isEN ? 'Additional' : 'Adicional')}:${b} ${formatUSD(c.extraAmount)}` : '',
+          c.quoteDiscPct > 0 ? `${b}${isEN ? 'Discount' : 'Descuento'} (${c.quoteDiscPct}%):${b} -${formatUSD(c.quoteDiscAmount)}` : '',
+          c.includeDeposit ? `${b}${isEN ? 'Security Deposit' : 'Depósito de Garantía'}:${b} ${formatUSD(c.netDeposit)}` : `${b}${isEN ? 'Refundable Deposit (not included in total)' : 'Garantía reembolsable (no sumada)'}:${b} ${formatUSD(c.depositBase)}`,
+          `${b}${isEN ? 'TOTAL DUE (USD)' : 'TOTAL A PAGAR (USD)'}:${b} ${formatUSD(c.grandTotal)}`,
+          '',
+          document.getElementById('vf-q-terms').value.trim()
+        ].filter((x) => x !== '');
+
+        return lines.join('\n');
+      }
+
+      function downloadQuoteHTML(forceLang) {
+        const prevLang = quoteLang;
+        if (forceLang && forceLang !== quoteLang) {
+          quoteLang = forceLang;
+          delete document.getElementById('vf-q-terms').dataset.userEdited;
+          recalculateQuote(true);
+        }
+
+        const c = getCalculationData();
+        const isEN = quoteLang === 'EN';
+        const qNum = (document.getElementById('vf-q-number').value || generateNextQuoteNumber()).trim();
+        const qDate = document.getElementById('vf-q-date').value;
+        const qExp = document.getElementById('vf-q-expiry').value;
+        const qClient = document.getElementById('vf-q-client').value;
+        const qLoc = document.getElementById('vf-q-location').value;
+        const qDeliv = document.getElementById('vf-q-delivery').value;
+        const terms = document.getElementById('vf-q-terms').value;
+        const inDisp = formatISOToDisplay(document.getElementById('vf-date-in').value);
+        const outDisp = formatISOToDisplay(document.getElementById('vf-date-out').value);
+
+        const rows = [];
+        rows.push({
+          qty: String(c.days),
+          desc: `${c.vehicle.name} (${c.vehicle.category} - ${c.vehicle.pax} Pax) - ${c.vehicle.transmission}`,
+          dateIn: inDisp,
+          dateOut: outDisp,
+          unit: formatUSD(c.dailyRate),
+          total: formatUSD(c.rentalSubtotal)
+        });
+        if (c.airportFee > 0) {
+          rows.push({
+            qty: '1',
+            desc: isEN ? 'Airport Pickup / Return Fee' : 'Recargo Entrega / Devolución en Aeropuerto',
+            dateIn: '—',
+            dateOut: '—',
+            unit: formatUSD(c.airportFee),
+            total: formatUSD(c.airportFee)
+          });
+        }
+        if (c.extraAmount > 0) {
+          rows.push({
+            qty: '1',
+            desc: c.extraConcept || (isEN ? 'Additional Service' : 'Servicio Adicional'),
+            dateIn: '—',
+            dateOut: '—',
+            unit: formatUSD(c.extraAmount),
+            total: formatUSD(c.extraAmount)
+          });
+        }
+
+        const itemsHtml = rows.map((r) => `
+          <tr>
+            <td style="font-weight:700;color:#071636;">${escapeHtml(r.qty)}</td>
+            <td style="font-weight:700;color:#071636;">${escapeHtml(r.desc)}</td>
+            <td style="text-align:center;color:#475569;">${escapeHtml(r.dateIn)}</td>
+            <td style="text-align:center;color:#475569;">${escapeHtml(r.dateOut)}</td>
+            <td style="text-align:right;font-weight:700;color:#071636;">${r.unit}</td>
+            <td style="text-align:right;font-weight:800;color:#071636;">${r.total}</td>
+          </tr>
+        `).join('');
+
+        const html = `<!DOCTYPE html>
+<html lang="${isEN ? 'en' : 'es'}">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>${escapeHtml(qNum)} - Viajes Feliz Margarita</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 28px 20px;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+    color: #071636;
+    background: #ffffff;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .sheet {
+    max-width: 820px;
+    margin: 0 auto;
+    background: #ffffff;
+  }
+  .doc-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+    padding-bottom: 16px;
+    border-bottom: 2px solid #071636;
+  }
+  .title-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .title-bar {
+    width: 6px;
+    height: 24px;
+    background: #f5b70a;
+    border-radius: 2px;
+    display: inline-block;
+  }
+  .doc-title {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: 0.4px;
+    color: #071636;
+  }
+  .meta-table {
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  .meta-table td {
+    padding: 3px 0;
+    vertical-align: middle;
+  }
+  .meta-label {
+    color: #64748b;
+    font-weight: 700;
+    padding-right: 16px !important;
+    text-transform: uppercase;
+    font-size: 11px;
+  }
+  .meta-val {
+    color: #071636;
+    font-weight: 800;
+  }
+  .quote-pill {
+    display: inline-block;
+    border: 2px solid #f5b70a;
+    background: #fefce8;
+    color: #071636;
+    font-weight: 800;
+    padding: 4px 12px;
+    border-radius: 8px;
+    min-width: 155px;
+  }
+  .agency-box {
+    text-align: right;
+  }
+  .agency-box img {
+    width: 62px;
+    height: 62px;
+    border-radius: 50%;
+    border: 2px solid #f5b70a;
+    background: #ffffff;
+    padding: 2px;
+    object-fit: contain;
+    margin-bottom: 6px;
+  }
+  .agency-name {
+    font-size: 14px;
+    font-weight: 800;
+    color: #071636;
+  }
+  .agency-sub {
+    font-size: 11px;
+    color: #64748b;
+    line-height: 1.45;
+  }
+  .agency-tag {
+    font-size: 11px;
+    font-weight: 700;
+    color: #0284c7;
+    margin-top: 1px;
+  }
+  .client-card {
+    margin-top: 22px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 14px 18px;
+  }
+  .client-lbl {
+    font-size: 10px;
+    font-weight: 800;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    margin-bottom: 6px;
+  }
+  .client-name {
+    font-size: 15px;
+    font-weight: 800;
+    color: #071636;
+    margin-bottom: 4px;
+  }
+  .client-line {
+    font-size: 12px;
+    color: #475569;
+    line-height: 1.5;
+  }
+  .client-line strong {
+    color: #071636;
+  }
+  .table-wrap {
+    margin-top: 22px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  table.items {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  table.items thead th {
+    background: #071636;
+    color: #ffffff;
+    font-weight: 700;
+    padding: 11px 14px;
+    text-align: left;
+  }
+  table.items thead th.c { text-align: center; }
+  table.items thead th.r { text-align: right; }
+  table.items tbody td {
+    padding: 13px 14px;
+    border-top: 1px solid #e2e8f0;
+    background: #ffffff;
+  }
+  .totals-row {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 24px;
+  }
+  .totals-card {
+    width: 310px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 16px 18px;
+    font-size: 13px;
+  }
+  .tot-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    color: #334155;
+  }
+  .tot-line strong {
+    color: #071636;
+    font-weight: 800;
+  }
+  .tot-line.disc {
+    color: #047857;
+  }
+  .tot-line.disc strong {
+    color: #047857;
+  }
+  .tot-divider {
+    border-top: 1px solid #cbd5e1;
+    margin: 10px 0 12px;
+  }
+  .tot-grand {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 17px;
+    font-weight: 900;
+    color: #071636;
+  }
+  .terms-card {
+    margin-top: 26px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 16px 18px;
+  }
+  .terms-title {
+    font-size: 11px;
+    font-weight: 800;
+    color: #071636;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    margin-bottom: 6px;
+  }
+  .terms-body {
+    font-size: 12px;
+    color: #334155;
+    line-height: 1.55;
+    white-space: pre-line;
+  }
+  @media print {
+    @page { size: letter portrait; margin: 12mm; }
+    body { padding: 0; }
+  }
+</style>
+</head>
+<body>
+  <div class="sheet">
+    <div class="doc-header">
+      <div>
+        <div class="title-row">
+          <span class="title-bar"></span>
+          <h1 class="doc-title">${isEN ? 'QUOTATION' : 'COTIZACIÓN'}</h1>
+        </div>
+        <table class="meta-table">
+          <tr>
+            <td class="meta-label">${isEN ? 'DATE:' : 'FECHA:'}</td>
+            <td class="meta-val">${escapeHtml(qDate)}</td>
+          </tr>
+          <tr>
+            <td class="meta-label">${isEN ? 'QUOTE #:' : 'COTIZACIÓN N°:'}</td>
+            <td><span class="quote-pill">${escapeHtml(qNum)}</span></td>
+          </tr>
+          <tr>
+            <td class="meta-label">${isEN ? 'VALID UNTIL:' : 'VENCIMIENTO:'}</td>
+            <td class="meta-val">${escapeHtml(qExp)}</td>
+          </tr>
+        </table>
+      </div>
+      <div class="agency-box">
+        <img src="${escapeHtml(appState.logo || DEFAULT_STATE.logo)}" alt="Logo Viajes Feliz Margarita" />
+        <div class="agency-name">Viajes Feliz Margarita</div>
+        <div class="agency-sub">RIF: J31647741-0</div>
+        <div class="agency-sub">Isla de Margarita, Nueva Esparta</div>
+        <div class="agency-tag">Tu agencia de confianza</div>
+      </div>
+    </div>
+
+    <div class="client-card">
+      <div class="client-lbl">${isEN ? 'CLIENT' : 'CLIENTE'}</div>
+      <div class="client-name">${escapeHtml(qClient)}</div>
+      <div class="client-line">${escapeHtml(qLoc)}</div>
+      <div class="client-line">${isEN ? 'Pickup / Return:' : 'Entrega / Devolución:'} <strong>${escapeHtml(qDeliv)}</strong></div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="items">
+        <thead>
+          <tr>
+            <th>${isEN ? 'Days' : 'Cant. Días'}</th>
+            <th>${isEN ? 'Vehicle' : 'Vehículo'}</th>
+            <th class="c">${isEN ? 'Date IN' : 'Fecha IN'}</th>
+            <th class="c">${isEN ? 'Date OUT' : 'Fecha OUT'}</th>
+            <th class="r">${isEN ? 'Rate' : 'Precio'}</th>
+            <th class="r">Total</th>
+          </tr>
+        </thead>
+        <tbody>${itemsHtml}</tbody>
+      </table>
+    </div>
+
+    <div class="totals-row">
+      <div class="totals-card">
+        <div class="tot-line"><span>${isEN ? 'Subtotal' : 'Subtotal'}</span><strong>${formatUSD(c.baseSubtotal)}</strong></div>
+        ${c.quoteDiscPct > 0 ? `<div class="tot-line disc"><span>${isEN ? 'Discount' : 'Descuento'} (${c.quoteDiscPct}%)</span><strong>-${formatUSD(c.quoteDiscAmount)}</strong></div>` : ''}
+        <div class="tot-line"><span>${isEN ? 'Security Deposit' : 'Garantía'}</span><strong>${formatUSD(c.includeDeposit ? c.depositBase : 0)}</strong></div>
+        ${c.includeDeposit && c.depositDiscPct > 0 ? `<div class="tot-line disc"><span>${isEN ? 'Deposit Disc.' : 'Desc. Garantía'} (${c.depositDiscPct}%)</span><strong>-${formatUSD(c.depositDiscAmount)}</strong></div>` : ''}
+        <div class="tot-divider"></div>
+        <div class="tot-grand"><span>${isEN ? 'Total Due' : 'Total a Pagar'}</span><span>${formatUSD(c.grandTotal)}</span></div>
+      </div>
+    </div>
+
+    <div class="terms-card">
+      <div class="terms-title">${isEN ? 'TERMS & CONDITIONS' : 'TÉRMINOS Y CONDICIONES'}</div>
+      <div class="terms-body">${escapeHtml(terms)}</div>
+    </div>
+  </div>
+</body>
+</html>`;
+
+        const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = qNum + '_' + quoteLang + '.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Archivo HTML (' + quoteLang + ') descargado.');
+
+        if (forceLang && prevLang !== quoteLang) {
+          quoteLang = prevLang;
+          delete document.getElementById('vf-q-terms').dataset.userEdited;
+          recalculateQuote(true);
+        }
+      }
+
+      function downloadQuotePDF() {
+        if (!window.jspdf || !window.jspdf.jsPDF) {
+          showToast('Librería PDF no disponible en este momento.');
+          return;
+        }
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ unit: 'pt', format: 'letter' });
+        const c = getCalculationData();
+        const isEN = quoteLang === 'EN';
+        const qNum = (document.getElementById('vf-q-number').value || generateNextQuoteNumber()).trim();
+        const qDate = document.getElementById('vf-q-date').value;
+        const qExp = document.getElementById('vf-q-expiry').value;
+        const qClient = document.getElementById('vf-q-client').value;
+        const qLoc = document.getElementById('vf-q-location').value || 'Isla de Margarita, Nueva Esparta';
+        const qDeliv = document.getElementById('vf-q-delivery').value;
+        const inDisp = formatISOToDisplay(document.getElementById('vf-date-in').value);
+        const outDisp = formatISOToDisplay(document.getElementById('vf-date-out').value);
+
+        const marginL = 36;
+        const marginR = 576;
+        const contentW = marginR - marginL;
+
+        // Cabecera izquierda: barra dorada + título COTIZACIÓN
+        doc.setFillColor(245, 183, 10);
+        doc.rect(marginL, 34, 5, 22, 'F');
+        doc.setTextColor(7, 22, 54);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(18);
+        doc.text(isEN ? 'QUOTATION' : 'COTIZACIÓN', marginL + 13, 51);
+
+        // Metadatos: FECHA, COTIZACIÓN N° (en píldora dorada), VENCIMIENTO
+        doc.setFontSize(9);
+        doc.setTextColor(100, 116, 139);
+        doc.setFont('helvetica', 'bold');
+        doc.text(isEN ? 'DATE:' : 'FECHA:', marginL, 76);
+        doc.setTextColor(7, 22, 54);
+        doc.text(qDate, marginL + 84, 76);
+
+        doc.setTextColor(100, 116, 139);
+        doc.text(isEN ? 'QUOTE #:' : 'COTIZACIÓN N°:', marginL, 98);
+        doc.setFillColor(254, 252, 232);
+        doc.setDrawColor(245, 183, 10);
+        doc.setLineWidth(1.5);
+        doc.roundedRect(marginL + 78, 84, 128, 20, 5, 5, 'FD');
+        doc.setTextColor(7, 22, 54);
+        doc.setFont('helvetica', 'bold');
+        doc.text(qNum, marginL + 84, 98);
+
+        doc.setTextColor(100, 116, 139);
+        doc.text(isEN ? 'VALID UNTIL:' : 'VENCIMIENTO:', marginL, 120);
+        doc.setTextColor(7, 22, 54);
+        doc.text(qExp, marginL + 84, 120);
+
+        // Cabecera derecha: logo circular + datos de la agencia
+        const logoX = marginR - 46;
+        const logoY = 30;
+        let drewLogo = false;
+        if (appState.logo && String(appState.logo).startsWith('data:image/')) {
+          try {
+            const imgType = appState.logo.includes('image/png') ? 'PNG' : 'JPEG';
+            doc.addImage(appState.logo, imgType, logoX, logoY, 44, 44);
+            doc.setDrawColor(245, 183, 10);
+            doc.setLineWidth(1.5);
+            doc.circle(logoX + 22, logoY + 22, 23, 'S');
+            drewLogo = true;
+          } catch (err) {
+            drewLogo = false;
+          }
+        }
+        if (!drewLogo) {
+          doc.setFillColor(255, 255, 255);
+          doc.setDrawColor(245, 183, 10);
+          doc.setLineWidth(1.8);
+          doc.circle(logoX + 22, logoY + 22, 22, 'FD');
+          doc.setTextColor(7, 22, 54);
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(13);
+          doc.text('VF', logoX + 22, logoY + 27, { align: 'center' });
+        }
+
+        doc.setTextColor(7, 22, 54);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(11);
+        doc.text('Viajes Feliz Margarita', marginR, 90, { align: 'right' });
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8.5);
+        doc.setTextColor(100, 116, 139);
+        doc.text('RIF: J31647741-0', marginR, 103, { align: 'right' });
+        doc.text('Isla de Margarita, Nueva Esparta', marginR, 115, { align: 'right' });
+        doc.setFont('helvetica', 'bold');
+        doc.setTextColor(2, 132, 199);
+        doc.text('Tu agencia de confianza', marginR, 127, { align: 'right' });
+
+        // Línea divisoria azul marino
+        doc.setDrawColor(7, 22, 54);
+        doc.setLineWidth(1.8);
+        doc.line(marginL, 140, marginR, 140);
+
+        // Caja CLIENTE
+        let y = 158;
+        doc.setFillColor(248, 250, 252);
+        doc.setDrawColor(226, 232, 240);
+        doc.setLineWidth(1);
+        doc.roundedRect(marginL, y, contentW, 68, 8, 8, 'FD');
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(8);
+        doc.setTextColor(100, 116, 139);
+        doc.text(isEN ? 'CLIENT' : 'CLIENTE', marginL + 14, y + 16);
+
+        doc.setFontSize(11.5);
+        doc.setTextColor(7, 22, 54);
+        doc.text(qClient, marginL + 14, y + 32);
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(9);
+        doc.setTextColor(71, 85, 105);
+        doc.text(qLoc, marginL + 14, y + 46);
+
+        const delivLbl = isEN ? 'Pickup / Return: ' : 'Entrega / Devolución: ';
+        doc.text(delivLbl, marginL + 14, y + 59);
+        const delivW = doc.getTextWidth(delivLbl);
+        doc.setFont('helvetica', 'bold');
+        doc.setTextColor(7, 22, 54);
+        doc.text(qDeliv, marginL + 14 + delivW, y + 59);
+
+        // Tabla de 6 columnas con cabecera azul marino
+        y += 88;
+        const rows = [];
+        rows.push({
+          qty: String(c.days),
+          desc: `${c.vehicle.name} (${c.vehicle.category} - ${c.vehicle.pax} Pax) - ${c.vehicle.transmission}`,
+          dateIn: inDisp,
+          dateOut: outDisp,
+          unit: formatUSD(c.dailyRate),
+          total: formatUSD(c.rentalSubtotal)
+        });
+        if (c.airportFee > 0) {
+          rows.push({
+            qty: '1',
+            desc: isEN ? 'Airport Pickup / Return Fee' : 'Recargo Entrega / Devolución en Aeropuerto',
+            dateIn: '—',
+            dateOut: '—',
+            unit: formatUSD(c.airportFee),
+            total: formatUSD(c.airportFee)
+          });
+        }
+        if (c.extraAmount > 0) {
+          rows.push({
+            qty: '1',
+            desc: c.extraConcept || (isEN ? 'Additional Service' : 'Servicio Adicional'),
+            dateIn: '—',
+            dateOut: '—',
+            unit: formatUSD(c.extraAmount),
+            total: formatUSD(c.extraAmount)
+          });
+        }
+
+        const headerH = 26;
+        const rowH = 28;
+        const totalTableH = headerH + rows.length * rowH;
+
+        doc.setFillColor(255, 255, 255);
+        doc.setDrawColor(226, 232, 240);
+        doc.roundedRect(marginL, y, contentW, totalTableH, 6, 6, 'FD');
+
+        doc.setFillColor(7, 22, 54);
+        doc.roundedRect(marginL, y, contentW, headerH, 6, 6, 'F');
+        doc.rect(marginL, y + headerH - 6, contentW, 6, 'F');
+
+        const colQty = marginL + 12;
+        const colDesc = marginL + 66;
+        const colIn = marginL + 336;
+        const colOut = marginL + 402;
+        const colUnit = marginL + 480;
+        const colTot = marginR - 12;
+
+        doc.setTextColor(255, 255, 255);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(8.5);
+        doc.text(isEN ? 'Days' : 'Cant. Días', colQty, y + 16);
+        doc.text(isEN ? 'Vehicle' : 'Vehículo', colDesc, y + 16);
+        doc.text(isEN ? 'Date IN' : 'Fecha IN', colIn, y + 16, { align: 'center' });
+        doc.text(isEN ? 'Date OUT' : 'Fecha OUT', colOut, y + 16, { align: 'center' });
+        doc.text(isEN ? 'Rate' : 'Precio', colUnit, y + 16, { align: 'right' });
+        doc.text('Total', colTot, y + 16, { align: 'right' });
+
+        let ry = y + headerH;
+        rows.forEach((r, i) => {
+          if (i > 0) {
+            doc.setDrawColor(226, 232, 240);
+            doc.line(marginL, ry, marginR, ry);
+          }
+          const ty = ry + 18;
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(9);
+          doc.setTextColor(7, 22, 54);
+          doc.text(r.qty, colQty + 4, ty);
+          const descClip = doc.splitTextToSize(r.desc, 226)[0] || r.desc;
+          doc.text(descClip, colDesc, ty);
+
+          doc.setFont('helvetica', 'normal');
+          doc.setTextColor(71, 85, 105);
+          doc.text(r.dateIn, colIn, ty, { align: 'center' });
+          doc.text(r.dateOut, colOut, ty, { align: 'center' });
+
+          doc.setFont('helvetica', 'bold');
+          doc.setTextColor(7, 22, 54);
+          doc.text(r.unit, colUnit, ty, { align: 'right' });
+          doc.text(r.total, colTot, ty, { align: 'right' });
+          ry += rowH;
+        });
+
+        // Caja de Totales alineada a la derecha
+        y = y + totalTableH + 22;
+        const totLines = [
+          { lbl: isEN ? 'Subtotal' : 'Subtotal', val: formatUSD(c.baseSubtotal), green: false }
+        ];
+        if (c.quoteDiscPct > 0) {
+          totLines.push({ lbl: `${isEN ? 'Discount' : 'Descuento'} (${c.quoteDiscPct}%)`, val: '-' + formatUSD(c.quoteDiscAmount), green: true });
+        }
+        totLines.push({ lbl: isEN ? 'Security Deposit' : 'Garantía', val: formatUSD(c.includeDeposit ? c.depositBase : 0), green: false });
+        if (c.includeDeposit && c.depositDiscPct > 0) {
+          totLines.push({ lbl: `${isEN ? 'Deposit Disc.' : 'Desc. Garantía'} (${c.depositDiscPct}%)`, val: '-' + formatUSD(c.depositDiscAmount), green: true });
+        }
+
+        const totBoxW = 228;
+        const totBoxX = marginR - totBoxW;
+        const totBoxH = 44 + totLines.length * 18;
+
+        doc.setFillColor(248, 250, 252);
+        doc.setDrawColor(226, 232, 240);
+        doc.setLineWidth(1);
+        doc.roundedRect(totBoxX, y, totBoxW, totBoxH, 8, 8, 'FD');
+
+        let ty = y + 20;
+        doc.setFontSize(9.5);
+        totLines.forEach((line) => {
+          doc.setFont('helvetica', 'normal');
+          if (line.green) doc.setTextColor(4, 120, 87);
+          else doc.setTextColor(51, 65, 85);
+          doc.text(line.lbl, totBoxX + 14, ty);
+
+          doc.setFont('helvetica', 'bold');
+          if (line.green) doc.setTextColor(4, 120, 87);
+          else doc.setTextColor(7, 22, 54);
+          doc.text(line.val, marginR - 14, ty, { align: 'right' });
+          ty += 18;
+        });
+
+        doc.setDrawColor(203, 213, 225);
+        doc.line(totBoxX + 14, ty - 6, marginR - 14, ty - 6);
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(12.5);
+        doc.setTextColor(7, 22, 54);
+        doc.text(isEN ? 'Total Due' : 'Total a Pagar', totBoxX + 14, ty + 12);
+        doc.text(formatUSD(c.grandTotal), marginR - 14, ty + 12, { align: 'right' });
+
+        // Caja TÉRMINOS Y CONDICIONES
+        y = y + totBoxH + 24;
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(9);
+        const termsLines = doc.splitTextToSize(document.getElementById('vf-q-terms').value || '', contentW - 28);
+        const termsBoxH = Math.max(58, 34 + termsLines.length * 13);
+
+        doc.setFillColor(248, 250, 252);
+        doc.setDrawColor(226, 232, 240);
+        doc.roundedRect(marginL, y, contentW, termsBoxH, 8, 8, 'FD');
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(8.5);
+        doc.setTextColor(7, 22, 54);
+        doc.text(isEN ? 'TERMS & CONDITIONS' : 'TÉRMINOS Y CONDICIONES', marginL + 14, y + 18);
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(9);
+        doc.setTextColor(51, 65, 85);
+        doc.text(termsLines, marginL + 14, y + 33);
+
+        doc.save(qNum + '_' + quoteLang + '.pdf');
+        showToast('PDF generado y descargado.');
+      }
+
+      async function printProfileDocument() {
+        if (!currentProfileNum) {
+          currentProfileNum = await generateNextProfileNumber();
+        }
+        if (!currentProcessedBy) {
+          currentProcessedBy = currentUser ? currentUser.name : 'Usuario';
+        }
+        const qNum = (document.getElementById('vf-q-number').value || generateNextQuoteNumber()).trim();
+        document.getElementById('vf-print-profile-num').textContent = currentProfileNum;
+        document.getElementById('vf-print-quote-num').textContent = qNum;
+        document.getElementById('vf-print-processed-by').textContent = currentProcessedBy;
+        window.print();
+      }
+
+      // =========================================================
+      // RESET Y FINALIZAR COTIZACIÓN
+      // =========================================================
+      function resetQuoteForm() {
+        editingHistoryId = null;
+        currentProfileNum = '';
+        currentProcessedBy = currentUser ? currentUser.name : '';
+
+        const today = new Date();
+        const plus3 = new Date(today.getTime() + 3 * 86400000);
+        const expiry = new Date(today.getTime() + 3 * 86400000);
+
+        document.getElementById('vf-date-in').value = formatDateISO(today);
+        document.getElementById('vf-date-out').value = formatDateISO(plus3);
+        activeSeason = detectSeasonFromDate(formatDateISO(today));
+
+        document.getElementById('vf-delivery-place').value = 'Aeropuerto';
+        document.getElementById('vf-client-name').value = '';
+        document.getElementById('vf-client-phone').value = '';
+        document.getElementById('vf-client-id').value = '';
+        document.getElementById('vf-quote-discount').value = '0';
+        prevQuoteDiscount = 0;
+        document.getElementById('vf-extra-concept').value = '';
+        document.getElementById('vf-extra-amount').value = '0';
+        document.getElementById('vf-itinerary').value = '';
+        document.getElementById('vf-admin-notes').value = '';
+        document.getElementById('vf-include-deposit').checked = false;
+        document.getElementById('vf-deposit-discount').value = '0';
+        prevDepositDiscount = 0;
+
+        document.getElementById('vf-q-number').value = generateNextQuoteNumber();
+        document.getElementById('vf-q-date').value = formatDateDisplay(today);
+        document.getElementById('vf-q-expiry').value = formatDateDisplay(expiry);
+
+        const termsEl = document.getElementById('vf-q-terms');
+        if (termsEl) delete termsEl.dataset.userEdited;
+
+        if (!selectedVehicleId && appState.vehicles[0]) {
+          selectedVehicleId = appState.vehicles[0].id;
+        }
+
+        renderVehiclesGrid();
+        recalculateQuote(true);
+      }
+
+      async function finalizeQuote() {
+        const c = getCalculationData();
+        const qNum = (document.getElementById('vf-q-number').value || generateNextQuoteNumber()).trim();
+        const clientName = (document.getElementById('vf-client-name').value || '').trim() || 'Cliente Estimado';
+        const clientPhone = (document.getElementById('vf-client-phone').value || '').trim();
+        const clientId = (document.getElementById('vf-client-id').value || '').trim();
+        const dateIn = document.getElementById('vf-date-in').value;
+        const dateOut = document.getElementById('vf-date-out').value;
+        const itinerary = (document.getElementById('vf-itinerary').value || '').trim();
+        const adminNotes = (document.getElementById('vf-admin-notes').value || '').trim();
+
+        const isNew = !editingHistoryId;
+        const quoteId = editingHistoryId || ('h_' + Date.now());
+        const payload = {
+          id: quoteId,
+          quoteNumber: qNum,
+          profileNumber: currentProfileNum || '',
+          clientName,
+          clientPhone,
+          clientId,
+          vehicleId: c.vehicle.id,
+          vehicleName: c.vehicle.name,
+          season: activeSeason,
+          dateIn,
+          dateOut,
+          days: c.days,
+          deliveryPlace: c.deliveryPlace,
+          quoteDiscount: c.quoteDiscPct,
+          extraConcept: c.extraConcept,
+          extraAmount: c.extraAmount,
+          itinerary,
+          adminNotes,
+          includeDeposit: c.includeDeposit,
+          depositDiscount: c.depositDiscPct,
+          total: c.grandTotal
+        };
+
+        if (supabaseClient && sessionToken) {
+          try {
+            const res = await rpcCall('vfm_save_quote', {
+              p_token: sessionToken,
+              p_quote: payload,
+              p_is_new: isNew
+            });
+            const savedQNum = (res && res.quoteNumber) ? res.quoteNumber : qNum;
+            await refreshBootstrapFromCloud();
+            updateHeaderMeta();
+            renderHistory();
+            renderStats();
+            resetQuoteForm();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            showToast('Cotización ' + savedQNum + ' guardada en el histórico.');
+          } catch (err) {
+            showToast('Error al guardar cotización en Supabase: ' + err.message);
+          }
+          return;
+        }
+
+        const existingIdx = editingHistoryId
+          ? appState.history.findIndex((h) => h.id === editingHistoryId)
+          : -1;
+        if (existingIdx >= 0) {
+          appState.history[existingIdx] = Object.assign({}, appState.history[existingIdx], payload);
+        } else {
+          appState.history.unshift(Object.assign({}, payload, {
+            status: 'Cotización',
+            userName: currentUser ? currentUser.name : 'Usuario',
+            userEmail: currentUser ? currentUser.email : '',
+            createdAt: new Date().toISOString()
+          }));
+          appState.quoteCounter += 1;
+        }
+        saveState();
+        updateHeaderMeta();
+        renderHistory();
+        renderStats();
+        resetQuoteForm();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        showToast('Cotización ' + qNum + ' guardada en el histórico.');
+      }
+
+      // =========================================================
+      // HISTÓRICO Y ESTADÍSTICAS
+      // =========================================================
+      function populateHistoryScopeUsers() {
+        const sel = document.getElementById('vf-hist-scope');
+        if (!sel) return;
+        if (!isAdminOrGerente()) {
+          sel.classList.add('hidden');
+          sel.value = 'mine';
+          return;
+        }
+        sel.classList.remove('hidden');
+        const prev = sel.value || 'all';
+        sel.innerHTML = '<option value="all">Histórico Global</option><option value="mine">Histórico Propio</option>' +
+          appState.users.map((u) => `<option value="user:${escapeHtml(u.email)}">Usuario: ${escapeHtml(u.name)}</option>`).join('');
+        sel.value = Array.from(sel.options).some((o) => o.value === prev) ? prev : 'all';
+      }
+
+      function renderHistory() {
+        const tbody = document.getElementById('vf-hist-tbody');
+        if (!tbody) return;
+        const search = (document.getElementById('vf-hist-search').value || '').trim().toLowerCase();
+        const scope = isAdminOrGerente() ? (document.getElementById('vf-hist-scope').value || 'all') : 'mine';
+        const statusFilter = document.getElementById('vf-hist-status').value || 'Todos';
+        const sortDir = document.getElementById('vf-hist-sort').value || 'desc';
+        const canDel = hasPerm('delete_history');
+
+        document.getElementById('vf-hist-clear-btn').classList.toggle('hidden', !canDel);
+
+        let rows = appState.history.slice();
+        if (scope === 'mine' && currentUser) {
+          rows = rows.filter((h) => (h.userEmail || '').toLowerCase() === currentUser.email.toLowerCase());
+        } else if (scope.startsWith('user:')) {
+          const email = scope.slice(5).toLowerCase();
+          rows = rows.filter((h) => (h.userEmail || '').toLowerCase() === email);
+        }
+        if (statusFilter !== 'Todos') {
+          rows = rows.filter((h) => h.status === statusFilter);
+        }
+        if (search) {
+          rows = rows.filter((h) =>
+            (h.clientName || '').toLowerCase().includes(search) ||
+            (h.quoteNumber || '').toLowerCase().includes(search) ||
+            (h.vehicleName || '').toLowerCase().includes(search) ||
+            (h.userName || '').toLowerCase().includes(search)
+          );
+        }
+        rows.sort((a, b) => {
+          const t1 = new Date(a.createdAt || 0).getTime();
+          const t2 = new Date(b.createdAt || 0).getTime();
+          return sortDir === 'asc' ? t1 - t2 : t2 - t1;
+        });
+
+        if (!rows.length) {
+          tbody.innerHTML = '<tr><td colspan="7" class="px-4 py-8 text-center text-slate-400">No hay cotizaciones registradas para este filtro.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = rows.map((h) => `
+          <tr class="hover:bg-slate-50">
+            <td class="px-4 py-3">
+              <div class="font-extrabold text-[#071636]">${escapeHtml(h.quoteNumber)}</div>
+              ${h.profileNumber ? `<div class="text-[10px] text-sky-700 font-bold">${escapeHtml(h.profileNumber)}</div>` : ''}
+              ${h.userName ? `<div class="text-[10px] text-slate-400">${escapeHtml(h.userName)}</div>` : ''}
+            </td>
+            <td class="px-4 py-3 font-bold text-slate-800">${escapeHtml(h.clientName)}</td>
+            <td class="px-4 py-3">
+              <div class="font-bold text-slate-800">${escapeHtml(h.vehicleName)}</div>
+              <div class="text-[10px] text-slate-500">${escapeHtml(SEASON_LABELS[h.season] || 'Temporada Baja')}</div>
+            </td>
+            <td class="px-4 py-3 text-slate-600">
+              ${formatISOToDisplay(h.dateIn)} → ${formatISOToDisplay(h.dateOut)} <strong class="text-slate-800">(${h.days}d)</strong>
+            </td>
+            <td class="px-4 py-3 text-right font-extrabold text-slate-900">${formatUSD(h.total)}</td>
+            <td class="px-4 py-3">
+              <select data-hist-status="${escapeHtml(h.id)}" class="rounded-lg border border-slate-300 px-2.5 py-1 text-xs font-bold bg-white">
+                <option value="Cotización" ${h.status === 'Cotización' ? 'selected' : ''}>Cotización</option>
+                <option value="Enviada" ${h.status === 'Enviada' ? 'selected' : ''}>Enviada</option>
+                <option value="Cerrada" ${h.status === 'Cerrada' ? 'selected' : ''}>Cerrada</option>
+              </select>
+            </td>
+            <td class="px-4 py-3 text-center space-x-1">
+              <button type="button" data-hist-load="${escapeHtml(h.id)}" class="px-3 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 font-bold">Retomar</button>
+              ${canDel ? `<button type="button" data-hist-del="${escapeHtml(h.id)}" class="px-3 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold">Eliminar</button>` : ''}
+            </td>
+          </tr>
+        `).join('');
+
+        tbody.querySelectorAll('select[data-hist-status]').forEach((sel) => {
+          sel.onchange = async () => {
+            const id = sel.getAttribute('data-hist-status');
+            const item = appState.history.find((x) => x.id === id);
+            if (!item) return;
+            const prevStatus = item.status;
+            if (supabaseClient && sessionToken) {
+              try {
+                await rpcCall('vfm_update_quote_status', {
+                  p_token: sessionToken,
+                  p_quote_id: id,
+                  p_status: sel.value
+                });
+              } catch (err) {
+                sel.value = prevStatus;
+                showToast('No se pudo actualizar el estatus en Supabase.');
+                return;
+              }
+            }
+            item.status = sel.value;
+            saveState();
+            renderStats();
+            showToast('Estatus actualizado a ' + sel.value + '.');
+          };
+        });
+
+        tbody.querySelectorAll('button[data-hist-load]').forEach((btn) => {
+          btn.onclick = () => {
+            const id = btn.getAttribute('data-hist-load');
+            const h = appState.history.find((x) => x.id === id);
+            if (!h) return;
+            editingHistoryId = h.id;
+            currentProfileNum = h.profileNumber || '';
+            currentProcessedBy = h.userName || (currentUser ? currentUser.name : '');
+            document.getElementById('vf-q-number').value = h.quoteNumber || generateNextQuoteNumber();
+            document.getElementById('vf-client-name').value = h.clientName || '';
+            document.getElementById('vf-client-phone').value = h.clientPhone || '';
+            document.getElementById('vf-client-id').value = h.clientId || '';
+            if (h.dateIn) document.getElementById('vf-date-in').value = h.dateIn;
+            if (h.dateOut) document.getElementById('vf-date-out').value = h.dateOut;
+            activeSeason = h.season || 'baja';
+            if (h.vehicleId && appState.vehicles.some((v) => v.id === h.vehicleId)) {
+              selectedVehicleId = h.vehicleId;
+            }
+            document.getElementById('vf-delivery-place').value = h.deliveryPlace || 'Aeropuerto';
+            document.getElementById('vf-quote-discount').value = String(h.quoteDiscount || 0);
+            prevQuoteDiscount = Number(h.quoteDiscount || 0);
+            document.getElementById('vf-extra-concept').value = h.extraConcept || '';
+            document.getElementById('vf-extra-amount').value = String(h.extraAmount || 0);
+            document.getElementById('vf-itinerary').value = h.itinerary || '';
+            document.getElementById('vf-admin-notes').value = h.adminNotes || '';
+            document.getElementById('vf-include-deposit').checked = !!h.includeDeposit;
+            document.getElementById('vf-deposit-discount').value = String(h.depositDiscount || 0);
+            prevDepositDiscount = Number(h.depositDiscount || 0);
+            renderVehiclesGrid();
+            recalculateQuote(true);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            showToast('Cotización ' + h.quoteNumber + ' cargada para edición.');
+          };
+        });
+
+        tbody.querySelectorAll('button[data-hist-del]').forEach((btn) => {
+          btn.onclick = async () => {
+            const id = btn.getAttribute('data-hist-del');
+            if (supabaseClient && sessionToken) {
+              try {
+                await rpcCall('vfm_delete_quote', { p_token: sessionToken, p_quote_id: id });
+              } catch (err) {
+                showToast('No se pudo eliminar el registro en Supabase.');
+                return;
+              }
+            }
+            appState.history = appState.history.filter((x) => x.id !== id);
+            saveState();
+            updateHeaderMeta();
+            renderHistory();
+            renderStats();
+            showToast('Registro eliminado del histórico.');
+          };
+        });
+      }
+
+      function renderStats() {
+        const list = appState.history || [];
+        const total = list.length;
+        const sent = list.filter((h) => h.status === 'Enviada').length;
+        const closedList = list.filter((h) => h.status === 'Cerrada');
+        const closedAmt = closedList.reduce((acc, h) => acc + Number(h.total || 0), 0);
+        const totalAmt = list.reduce((acc, h) => acc + Number(h.total || 0), 0);
+
+        document.getElementById('vf-stat-total').textContent = String(total);
+        document.getElementById('vf-stat-sent').textContent = String(sent);
+        document.getElementById('vf-stat-closed').textContent = closedList.length + ' (' + formatUSD(closedAmt) + ')';
+        document.getElementById('vf-stat-amount').textContent = formatUSD(totalAmt);
+
+        const counts = {};
+        list.forEach((h) => {
+          const name = h.vehicleName || 'Sin vehículo';
+          counts[name] = (counts[name] || 0) + 1;
+        });
+        const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+        const demandEl = document.getElementById('vf-stat-demand');
+        if (!entries.length) {
+          demandEl.innerHTML = '<p class="text-slate-400">Sin datos suficientes todavía.</p>';
+          return;
+        }
+        const maxC = entries[0][1] || 1;
+        demandEl.innerHTML = entries.map(([name, cnt]) => {
+          const pct = Math.round((cnt / maxC) * 100);
+          return `
+            <div>
+              <div class="flex justify-between font-bold text-slate-700 mb-1">
+                <span>${escapeHtml(name)}</span>
+                <span>${cnt}</span>
+              </div>
+              <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+                <div class="bg-sky-600 h-2.5 rounded-full" style="width:${pct}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // =========================================================
+      // MATRIZ TARIFARIA Y EXCEL
+      // =========================================================
+      function renderModLogs() {
+        const ul = document.getElementById('vf-mod-logs-list');
+        if (!ul) return;
+        if (!appState.modLogs.length) {
+          ul.innerHTML = '<li class="text-slate-400">Sin modificaciones registradas.</li>';
+          return;
+        }
+        ul.innerHTML = appState.modLogs.map((l) => `
+          <li><strong>${escapeHtml(l.at)}</strong> — <strong>${escapeHtml(l.user)}</strong>: ${escapeHtml(l.detail)}</li>
+        `).join('');
+      }
+
+      function renderMatrixTable() {
+        const tbody = document.getElementById('vf-matrix-tbody');
+        if (!tbody || !matrixDraft) return;
+        const canEdit = hasPerm('edit_matrix');
+
+        tbody.innerHTML = matrixDraft.vehicles.map((v, idx) => `
+          <tr class="bg-white hover:bg-slate-50/60">
+            <td class="px-4 py-2.5">
+              <input data-m-idx="${idx}" data-m-field="name" type="text" value="${escapeHtml(v.name)}" ${canEdit ? '' : 'disabled'} class="w-40 font-extrabold text-slate-900 bg-transparent border border-transparent hover:border-slate-300 focus:border-sky-500 focus:bg-white rounded px-1 py-0.5 text-xs" />
+              <div class="flex items-center gap-1 mt-0.5 text-[10px] text-slate-500">
+                <input data-m-idx="${idx}" data-m-field="pax" type="number" min="1" value="${v.pax}" ${canEdit ? '' : 'disabled'} class="w-9 text-center bg-transparent border border-transparent hover:border-slate-300 rounded px-0.5" />
+                <span>pax •</span>
+                <input data-m-idx="${idx}" data-m-field="transmission" type="text" value="${escapeHtml(v.transmission)}" ${canEdit ? '' : 'disabled'} class="w-24 bg-transparent border border-transparent hover:border-slate-300 rounded px-1" />
+              </div>
+            </td>
+            <td class="px-3 py-2.5">
+              <select data-m-idx="${idx}" data-m-field="category" ${canEdit ? '' : 'disabled'} class="rounded-lg px-2 py-1 text-[11px] font-bold border ${v.category === 'Premium' ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-sky-50 text-sky-700 border-sky-200'}">
+                <option value="Económico" ${v.category === 'Económico' ? 'selected' : ''}>Económico</option>
+                <option value="Premium" ${v.category === 'Premium' ? 'selected' : ''}>Premium</option>
+              </select>
+            </td>
+            <td class="px-2 py-2.5 text-center"><input data-m-idx="${idx}" data-m-rate="baja" type="number" min="0" value="${v.rates.baja}" ${canEdit ? '' : 'disabled'} class="w-16 rounded-lg border border-slate-300 px-2 py-1 text-xs text-center font-bold" /></td>
+            <td class="px-2 py-2.5 text-center"><input data-m-idx="${idx}" data-m-rate="alta" type="number" min="0" value="${v.rates.alta}" ${canEdit ? '' : 'disabled'} class="w-16 rounded-lg border border-slate-300 px-2 py-1 text-xs text-center font-bold" /></td>
+            <td class="px-2 py-2.5 text-center"><input data-m-idx="${idx}" data-m-rate="carnaval" type="number" min="0" value="${v.rates.carnaval}" ${canEdit ? '' : 'disabled'} class="w-16 rounded-lg border border-slate-300 px-2 py-1 text-xs text-center font-bold" /></td>
+            <td class="px-2 py-2.5 text-center"><input data-m-idx="${idx}" data-m-rate="ssanta" type="number" min="0" value="${v.rates.ssanta}" ${canEdit ? '' : 'disabled'} class="w-16 rounded-lg border border-slate-300 px-2 py-1 text-xs text-center font-bold" /></td>
+            <td class="px-2 py-2.5 text-center"><input data-m-idx="${idx}" data-m-rate="vacaciones" type="number" min="0" value="${v.rates.vacaciones}" ${canEdit ? '' : 'disabled'} class="w-16 rounded-lg border border-slate-300 px-2 py-1 text-xs text-center font-bold" /></td>
+            <td class="px-3 py-2.5 text-center">
+              ${canEdit ? `<button type="button" data-m-del="${idx}" class="px-3 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold">Eliminar</button>` : '—'}
+            </td>
+          </tr>
+        `).join('');
+
+        if (!canEdit) return;
+        tbody.querySelectorAll('[data-m-field]').forEach((el) => {
+          el.oninput = () => {
+            const idx = Number(el.getAttribute('data-m-idx'));
+            const f = el.getAttribute('data-m-field');
+            matrixDraft.vehicles[idx][f] = f === 'pax' ? (Number(el.value) || 5) : el.value;
+          };
+          el.onchange = () => {
+            const idx = Number(el.getAttribute('data-m-idx'));
+            const f = el.getAttribute('data-m-field');
+            matrixDraft.vehicles[idx][f] = f === 'pax' ? (Number(el.value) || 5) : el.value;
+            if (f === 'category') renderMatrixTable();
+          };
+        });
+        tbody.querySelectorAll('[data-m-rate]').forEach((el) => {
+          el.oninput = () => {
+            const idx = Number(el.getAttribute('data-m-idx'));
+            const r = el.getAttribute('data-m-rate');
+            matrixDraft.vehicles[idx].rates[r] = Number(el.value) || 0;
+          };
+        });
+        tbody.querySelectorAll('button[data-m-del]').forEach((btn) => {
+          btn.onclick = () => {
+            const idx = Number(btn.getAttribute('data-m-del'));
+            matrixDraft.vehicles.splice(idx, 1);
+            renderMatrixTable();
+          };
+        });
+      }
+
+      function openMatrixPanel() {
+        matrixDraft = { vehicles: clone(appState.vehicles) };
+        const canEdit = hasPerm('edit_matrix');
+
+        document.getElementById('vf-matrix-readonly-note').classList.toggle('hidden', canEdit);
+        document.getElementById('vf-matrix-add-veh').classList.toggle('hidden', !canEdit);
+        document.getElementById('vf-matrix-save-btn').classList.toggle('hidden', !canEdit);
+        document.getElementById('vf-matrix-discard-btn').classList.toggle('hidden', !canEdit);
+
+        document.getElementById('vf-min-baja').value = appState.minDays.baja;
+        document.getElementById('vf-min-alta').value = appState.minDays.alta;
+        document.getElementById('vf-min-carnaval').value = appState.minDays.carnaval;
+        document.getElementById('vf-min-ssanta').value = appState.minDays.ssanta;
+        document.getElementById('vf-min-vacaciones').value = appState.minDays.vacaciones;
+
+        document.getElementById('vf-dep-eco-baja').value = appState.deposits.ecoBaja;
+        document.getElementById('vf-dep-eco-alta').value = appState.deposits.ecoAlta;
+        document.getElementById('vf-dep-pre-baja').value = appState.deposits.preBaja;
+        document.getElementById('vf-dep-pre-alta').value = appState.deposits.preAlta;
+        document.getElementById('vf-fee-airport').value = appState.fees.airport;
+        document.getElementById('vf-fee-fuel').value = appState.fees.fuel;
+
+        document.getElementById('vf-policy-validity').value = appState.policies.validity || '';
+        document.getElementById('vf-policy-requirements').value = appState.policies.requirements || '';
+        document.getElementById('vf-policy-low').value = appState.policies.lowSeason || '';
+        document.getElementById('vf-policy-high').value = appState.policies.highSeason || '';
+
+        ['vf-min-baja','vf-min-alta','vf-min-carnaval','vf-min-ssanta','vf-min-vacaciones',
+         'vf-dep-eco-baja','vf-dep-eco-alta','vf-dep-pre-baja','vf-dep-pre-alta',
+         'vf-fee-airport','vf-fee-fuel','vf-policy-validity','vf-policy-requirements',
+         'vf-policy-low','vf-policy-high'].forEach((id) => {
+          document.getElementById(id).disabled = !canEdit;
+        });
+
+        renderMatrixTable();
+        renderModLogs();
+        document.getElementById('vf-matrix-panel').classList.remove('hidden');
+      }
+
+      function downloadExcelTemplate() {
+        if (!window.XLSX) { showToast('Librería Excel no disponible.'); return; }
+        const wb = XLSX.utils.book_new();
+        const rows = appState.vehicles.map((v) => ({
+          Vehiculo: v.name,
+          Categoria: v.category,
+          Pax: v.pax,
+          Transmision: v.transmission,
+          Baja: v.rates.baja,
+          Alta_Dic_Ene: v.rates.alta,
+          Carnaval: v.rates.carnaval,
+          Semana_Santa: v.rates.ssanta,
+          Vacaciones: v.rates.vacaciones
+        }));
+        const ws1 = XLSX.utils.json_to_sheet(rows);
+        XLSX.utils.book_append_sheet(wb, ws1, 'TARIFAS REGULARES');
+
+        const condRows = [
+          { Parametro: 'Vigencia', Valor: appState.policies.validity },
+          { Parametro: 'Min_Baja', Valor: appState.minDays.baja },
+          { Parametro: 'Min_Alta', Valor: appState.minDays.alta },
+          { Parametro: 'Min_Carnaval', Valor: appState.minDays.carnaval },
+          { Parametro: 'Min_Semana_Santa', Valor: appState.minDays.ssanta },
+          { Parametro: 'Min_Vacaciones', Valor: appState.minDays.vacaciones },
+          { Parametro: 'Garantia_Economico_Baja', Valor: appState.deposits.ecoBaja },
+          { Parametro: 'Garantia_Economico_Alta', Valor: appState.deposits.ecoAlta },
+          { Parametro: 'Garantia_Premium_Baja', Valor: appState.deposits.preBaja },
+          { Parametro: 'Garantia_Premium_Alta', Valor: appState.deposits.preAlta },
+          { Parametro: 'Recargo_Aeropuerto', Valor: appState.fees.airport },
+          { Parametro: 'Combustible', Valor: appState.fees.fuel }
+        ];
+        const ws2 = XLSX.utils.json_to_sheet(condRows);
+        XLSX.utils.book_append_sheet(wb, ws2, 'CONDICIONES');
+
+        XLSX.writeFile(wb, 'Plantilla_Tarifario_Viajes_Feliz_Margarita.xlsx');
+        showToast('Plantilla Excel descargada.');
+      }
+
+      function handleExcelUpload(file) {
+        if (!file || !window.XLSX) return;
+        const reader = new FileReader();
+        reader.onload = async (e) => {
+          try {
+            const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+            const matchedSheetName = wb.SheetNames.find((n) => /tarifa/i.test(n)) || wb.SheetNames[0];
+            const ws = wb.Sheets[matchedSheetName];
+            const jsonRows = XLSX.utils.sheet_to_json(ws, { defval: '' });
+
+            const parsedVehicles = [];
+            jsonRows.forEach((row, idx) => {
+              const keys = Object.keys(row);
+              const findVal = (rx) => {
+                const k = keys.find((x) => rx.test(x));
+                return k ? row[k] : '';
+              };
+              const name = String(findVal(/vehic|modelo|auto/i) || '').trim();
+              if (!name) return;
+              const catRaw = String(findVal(/categ/i) || '');
+              parsedVehicles.push({
+                id: 'v_' + (idx + 1),
+                name,
+                category: /prem/i.test(catRaw) ? 'Premium' : 'Económico',
+                pax: Number(findVal(/pax|pasaj/i)) || 5,
+                transmission: String(findVal(/trans/i) || 'Sincrónica').trim(),
+                rates: {
+                  baja: Number(findVal(/baja|low/i)) || 0,
+                  alta: Number(findVal(/alta|dic|nav/i)) || 0,
+                  carnaval: Number(findVal(/carnav/i)) || 0,
+                  ssanta: Number(findVal(/santa/i)) || 0,
+                  vacaciones: Number(findVal(/vacac/i)) || 0
+                }
+              });
+            });
+
+            if (parsedVehicles.length) {
+              appState.vehicles = parsedVehicles;
+            }
+
+            const condSheetName = wb.SheetNames.find((n) => /condic|polit/i.test(n));
+            let updatedConditionsCount = 0;
+            if (condSheetName) {
+              const cRows = XLSX.utils.sheet_to_json(wb.Sheets[condSheetName], { defval: '' });
+              cRows.forEach((r) => {
+                const param = String(r.Parametro || r.parametro || Object.values(r)[0] || '').toLowerCase();
+                const val = r.Valor !== undefined ? r.Valor : Object.values(r)[1];
+                if (/vigencia/.test(param) && val) { appState.policies.validity = String(val); updatedConditionsCount++; }
+                if (/min_baja/.test(param)) { appState.minDays.baja = Number(val) || 1; updatedConditionsCount++; }
+                if (/min_alta/.test(param)) { appState.minDays.alta = Number(val) || 3; updatedConditionsCount++; }
+                if (/min_carnaval/.test(param)) { appState.minDays.carnaval = Number(val) || 3; updatedConditionsCount++; }
+                if (/min_semana/.test(param)) { appState.minDays.ssanta = Number(val) || 3; updatedConditionsCount++; }
+                if (/min_vac/.test(param)) { appState.minDays.vacaciones = Number(val) || 3; updatedConditionsCount++; }
+                if (/eco.*baja/.test(param)) { appState.deposits.ecoBaja = Number(val) || 0; updatedConditionsCount++; }
+                if (/eco.*alta/.test(param)) { appState.deposits.ecoAlta = Number(val) || 0; updatedConditionsCount++; }
+                if (/prem.*baja/.test(param)) { appState.deposits.preBaja = Number(val) || 0; updatedConditionsCount++; }
+                if (/prem.*alta/.test(param)) { appState.deposits.preAlta = Number(val) || 0; updatedConditionsCount++; }
+                if (/aeropuerto/.test(param)) { appState.fees.airport = Number(val) || 0; updatedConditionsCount++; }
+                if (/combust/.test(param)) { appState.fees.fuel = Number(val) || 0; updatedConditionsCount++; }
+              });
+            }
+
+            appState.excelFilename = file.name;
+            appState.excelSheet = String(matchedSheetName).toUpperCase();
+            const logDetail = 'Cargó Excel: ' + file.name + ' (' + appState.vehicles.length + ' vehículos, ' + updatedConditionsCount + ' condiciones)';
+            const atLabel = formatDateDisplay(new Date());
+
+            if (supabaseClient && sessionToken) {
+              await rpcCall('vfm_save_matrix', {
+                p_token: sessionToken,
+                p_vehicles: appState.vehicles,
+                p_config: {
+                  excelFilename: appState.excelFilename,
+                  excelSheet: appState.excelSheet,
+                  minDays: appState.minDays,
+                  deposits: appState.deposits,
+                  fees: appState.fees,
+                  policies: appState.policies
+                },
+                p_log_detail: logDetail,
+                p_at_label: atLabel
+              });
+              await refreshBootstrapFromCloud();
+            } else {
+              appState.modLogs.unshift({ user: currentUser ? currentUser.name : 'Sistema', detail: logDetail, at: atLabel });
+              saveState();
+            }
+
+            const termsEl = document.getElementById('vf-q-terms');
+            if (termsEl) delete termsEl.dataset.userEdited;
+
+            updateHeaderMeta();
+            renderVehiclesGrid();
+            recalculateQuote(true);
+            if (!document.getElementById('vf-matrix-panel').classList.contains('hidden')) {
+              openMatrixPanel();
+            }
+            showToast('Excel cargado y sincronizado en Supabase (' + appState.vehicles.length + ' vehículos).');
+          } catch (err) {
+            showToast('No se pudo leer o sincronizar el archivo Excel.');
+          }
+        };
+        reader.readAsArrayBuffer(file);
+      }
+
+      // =========================================================
+      // USUARIOS Y PERMISOS (SIN COLUMNA PERMISOS; CLIC EN NOMBRE)
+      // =========================================================
+      function getCheckedPermissions() {
+        return Array.from(document.querySelectorAll('#vf-perms-checkboxes input[type="checkbox"]:checked'))
+          .map((cb) => cb.value);
+      }
+
+      function renderPermissionsCheckboxes(checkedKeys) {
+        const container = document.getElementById('vf-perms-checkboxes');
+        if (!container) return;
+        const checkedSet = new Set(checkedKeys || []);
+        container.innerHTML = appState.permissionsCatalog.map((p) => `
+          <div class="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2">
+            <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer flex-1">
+              <input type="checkbox" value="${escapeHtml(p.key)}" ${checkedSet.has(p.key) ? 'checked' : ''} class="rounded border-slate-300 text-sky-600 focus:ring-sky-500" />
+              <span>${escapeHtml(p.label)}</span>
+            </label>
+            <div class="flex items-center gap-1">
+              ${permEditMode ? `<button type="button" data-edit-perm="${escapeHtml(p.key)}" class="text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded">Editar</button>` : ''}
+              ${permDeleteMode ? `<button type="button" data-del-perm="${escapeHtml(p.key)}" class="text-[10px] font-bold text-rose-700 bg-rose-50 border border-rose-200 px-1.5 py-0.5 rounded">Eliminar</button>` : ''}
+            </div>
+          </div>
+        `).join('');
+
+        container.querySelectorAll('button[data-edit-perm]').forEach((btn) => {
+          btn.onclick = () => {
+            const key = btn.getAttribute('data-edit-perm');
+            const p = appState.permissionsCatalog.find((x) => x.key === key);
+            if (!p) return;
+            document.getElementById('vf-perm-editing-old-key').value = p.key;
+            document.getElementById('vf-perm-label-input').value = p.label;
+            document.getElementById('vf-perm-key-input').value = p.key;
+            document.getElementById('vf-perm-inline-form').classList.remove('hidden');
+          };
+        });
+
+        container.querySelectorAll('button[data-del-perm]').forEach((btn) => {
+          btn.onclick = async () => {
+            const key = btn.getAttribute('data-del-perm');
+            const currentChecked = getCheckedPermissions().filter((k) => k !== key);
+            appState.permissionsCatalog = appState.permissionsCatalog.filter((x) => x.key !== key);
+            appState.users.forEach((u) => {
+              u.permissions = (u.permissions || []).filter((k) => k !== key);
+            });
+            if (supabaseClient && sessionToken) {
+              try {
+                await rpcCall('vfm_save_permissions_catalog', {
+                  p_token: sessionToken,
+                  p_catalog: appState.permissionsCatalog
+                });
+                for (let i = 0; i < appState.users.length; i++) {
+                  await rpcCall('vfm_save_user', { p_token: sessionToken, p_user: appState.users[i] });
+                }
+                await refreshBootstrapFromCloud();
+              } catch (err) {
+                showToast('Error al sincronizar eliminación de permiso.');
+                return;
+              }
+            } else {
+              saveState();
+            }
+            renderPermissionsCheckboxes(currentChecked);
+            renderUsersTable();
+            showToast('Permiso eliminado del catálogo.');
+          };
+        });
+      }
+
+      function resetUserForm() {
+        inspectedUserId = '';
+        document.getElementById('vf-user-edit-id').value = '';
+        document.getElementById('vf-user-form-title').textContent = 'Crear Nuevo Usuario';
+        document.getElementById('vf-user-cancel-edit').classList.add('hidden');
+        document.getElementById('vf-u-name').value = '';
+        document.getElementById('vf-u-role').value = 'Usuario';
+        document.getElementById('vf-u-email').value = '';
+        const passInput = document.getElementById('vf-u-password');
+        passInput.value = '';
+        passInput.disabled = !hasPerm('manage_passwords');
+        renderPermissionsCheckboxes([]);
+        renderUsersTable();
+      }
+
+      function loadUserIntoForm(userId) {
+        const u = appState.users.find((x) => x.id === userId);
+        if (!u) return;
+        inspectedUserId = u.id;
+        document.getElementById('vf-user-edit-id').value = u.id;
+        document.getElementById('vf-user-form-title').textContent = 'Editar Usuario: ' + u.name;
+        document.getElementById('vf-user-cancel-edit').classList.remove('hidden');
+        document.getElementById('vf-u-name').value = u.name;
+        document.getElementById('vf-u-role').value = u.role;
+        document.getElementById('vf-u-email').value = u.email;
+        const canPass = hasPerm('manage_passwords');
+        const passInput = document.getElementById('vf-u-password');
+        passInput.disabled = !canPass;
+        passInput.value = canPass ? (u.password || '') : '';
+        const permsToShow = u.role === 'Gerente Comercial'
+          ? appState.permissionsCatalog.map((p) => p.key)
+          : (u.permissions || []);
+        renderPermissionsCheckboxes(permsToShow);
+        renderUsersTable();
+      }
+
+      function renderUsersTable() {
+        const tbody = document.getElementById('vf-users-tbody');
+        const thPass = document.getElementById('vf-users-th-pass');
+        if (!tbody) return;
+        const canPass = hasPerm('manage_passwords');
+        if (thPass) thPass.classList.toggle('hidden', !canPass);
+
+        tbody.innerHTML = appState.users.map((u) => {
+          const isMainGC = u.email.toLowerCase() === 'gerenciacomercialfeliz@gmail.com';
+          const isSelected = inspectedUserId === u.id;
+          return `
+            <tr class="${isSelected ? 'bg-sky-50/70' : 'hover:bg-slate-50'}">
+              <td class="px-4 py-3">
+                <button type="button" data-inspect-u="${escapeHtml(u.id)}" title="Clic para ver permisos autorizados" class="text-left group">
+                  <div class="font-extrabold text-slate-900 group-hover:text-sky-700 underline-offset-2 group-hover:underline">${escapeHtml(u.name)}</div>
+                  <div class="text-[11px] text-slate-500">${escapeHtml(u.email)}</div>
+                </button>
+              </td>
+              <td class="px-4 py-3 font-semibold text-slate-700">${escapeHtml(u.role)}</td>
+              ${canPass ? `<td class="px-4 py-3 text-slate-600 font-mono text-[11px]">${u.password ? escapeHtml(u.password) : '<span class="italic text-slate-400">Sin asignar</span>'}</td>` : ''}
+              <td class="px-4 py-3 text-center space-x-1.5">
+                <button type="button" data-edit-u="${escapeHtml(u.id)}" class="px-3 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 font-bold">Editar</button>
+                ${!isMainGC ? `<button type="button" data-del-u="${escapeHtml(u.id)}" class="px-3 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold">Eliminar</button>` : ''}
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        tbody.querySelectorAll('button[data-inspect-u]').forEach((btn) => {
+          btn.onclick = () => loadUserIntoForm(btn.getAttribute('data-inspect-u'));
+        });
+        tbody.querySelectorAll('button[data-edit-u]').forEach((btn) => {
+          btn.onclick = () => loadUserIntoForm(btn.getAttribute('data-edit-u'));
+        });
+        tbody.querySelectorAll('button[data-del-u]').forEach((btn) => {
+          btn.onclick = async () => {
+            const id = btn.getAttribute('data-del-u');
+            if (supabaseClient && sessionToken) {
+              try {
+                await rpcCall('vfm_delete_user', { p_token: sessionToken, p_user_id: id });
+                await refreshBootstrapFromCloud();
+              } catch (err) {
+                showToast('No se pudo eliminar el usuario en Supabase.');
+                return;
+              }
+            } else {
+              appState.users = appState.users.filter((x) => x.id !== id);
+              saveState();
+            }
+            renderUsersTable();
+            renderQuickLoginButtons();
+            populateHistoryScopeUsers();
+            showToast('Usuario eliminado.');
+          };
+        });
+      }
+
+      // =========================================================
+      // CABECERA, ACCESOS RÁPIDOS Y AUTENTICACIÓN
+      // =========================================================
+      function renderQuickLoginButtons() {
+        const box = document.getElementById('vf-quick-login-list');
+        if (!box) return;
+        const list = appState.users && appState.users.length ? appState.users : QUICK_LOGIN_DEFAULTS;
+        box.innerHTML = list.map((u) => `
+          <button type="button" data-quick-email="${escapeHtml(u.email)}" class="text-xs font-semibold text-slate-700 bg-white hover:bg-sky-50 hover:border-sky-300 border border-slate-300 rounded-full px-3.5 py-1.5 transition">
+            ${escapeHtml(u.name)} (${escapeHtml(u.email)})
+          </button>
+        `).join('');
+
+        box.querySelectorAll('button[data-quick-email]').forEach((btn) => {
+          btn.onclick = () => {
+            document.getElementById('vf-login-email').value = btn.getAttribute('data-quick-email');
+            document.getElementById('vf-login-password').focus();
+          };
+        });
+      }
+
+      function updateHeaderMeta() {
+        document.getElementById('vf-hdr-validity').textContent = appState.policies.validity || 'Vigente';
+        document.getElementById('vf-hdr-hist-label').textContent = 'Histórico (' + appState.history.length + ')';
+        document.getElementById('vf-excel-filename').textContent = appState.excelFilename || 'Tarifario en la nube (Supabase)';
+        document.getElementById('vf-excel-sheet').textContent = 'HOJA: ' + (appState.excelSheet || 'TARIFAS REGULARES');
+        document.getElementById('vf-excel-summary').textContent =
+          'Tarifario vigente (' + appState.vehicles.length + ' vehículos • 5 temporadas activas)';
+      }
+
+      function applyRoleVisibility() {
+        const showMatrix = isAdminOrGerente() || hasPerm('edit_matrix');
+        const showInactiveModules = isAdminOrGerente();
+        const showUsers = isGerente() || hasPerm('manage_users');
+        const showStats = isGerente() || hasPerm('view_stats');
+        const showExcel = isGerente() || hasPerm('upload_excel');
+        const showLogo = isGerente() || hasPerm('upload_logo');
+
+        document.getElementById('vf-btn-matrix').classList.toggle('hidden', !showMatrix);
+        document.getElementById('vf-btn-transfers').classList.toggle('hidden', !showInactiveModules);
+        document.getElementById('vf-btn-lodging').classList.toggle('hidden', !showInactiveModules);
+        document.getElementById('vf-btn-users').classList.toggle('hidden', !showUsers);
+        document.getElementById('vf-btn-stats').classList.toggle('hidden', !showStats);
+        document.getElementById('vf-excel-bar').classList.toggle('hidden', !showExcel);
+        document.getElementById('vf-upload-logo-btn').classList.toggle('hidden', !showLogo);
+      }
+
+      function enterApp(user) {
+        currentUser = user;
+        const badgeText = user.role === 'Gerente Comercial'
+          ? 'Gerente Comercial (Acceso Total)'
+          : (user.name + ' (' + user.role + ')');
+        document.getElementById('vf-hdr-user-badge').textContent = badgeText;
+
+        if (document.getElementById('vf-remember-me').checked) {
+          try { localStorage.setItem(SAVED_USER_KEY, JSON.stringify({ email: user.email })); } catch (err) {}
+        }
+
+        document.getElementById('vf-login-screen').classList.add('hidden');
+        document.getElementById('vf-app-shell').classList.remove('hidden');
+
+        applyRoleVisibility();
+        updateHeaderMeta();
+        populateHistoryScopeUsers();
+        resetQuoteForm();
+        renderHistory();
+        renderStats();
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      async function handleLoginSubmit(e) {
+        e.preventDefault();
+        const emailOrName = (document.getElementById('vf-login-email').value || '').trim().toLowerCase();
+        const password = document.getElementById('vf-login-password').value || '';
+        const errBox = document.getElementById('vf-login-error');
+        const submitBtn = document.getElementById('vf-login-submit');
+        errBox.classList.add('hidden');
+
+        if (!emailOrName || !password) {
+          errBox.textContent = 'Ingresa tu usuario/correo y contraseña.';
+          errBox.classList.remove('hidden');
+          return;
+        }
+
+        if (supabaseClient) {
+          if (submitBtn) submitBtn.disabled = true;
+          try {
+            const res = await rpcCall('vfm_login', {
+              p_identifier: emailOrName,
+              p_password: password
+            });
+            if (!res || !res.ok || !res.token) {
+              errBox.textContent = (res && res.error) ? res.error : 'Usuario o contraseña incorrectos.';
+              errBox.classList.remove('hidden');
+              return;
+            }
+            sessionToken = res.token;
+            try { sessionStorage.setItem(SESSION_TOKEN_KEY, sessionToken); } catch (err) {}
+            await refreshBootstrapFromCloud();
+            enterApp(currentUser);
+          } catch (err) {
+            errBox.textContent = 'Error al conectar con Supabase. Verifica tu conexión.';
+            errBox.classList.remove('hidden');
+          } finally {
+            if (submitBtn) submitBtn.disabled = false;
+          }
+          return;
+        }
+
+        const matchedUser = appState.users.find((u) =>
+          u.email.toLowerCase() === emailOrName || u.name.toLowerCase() === emailOrName
+        );
+        if (!matchedUser || (matchedUser.password && matchedUser.password !== password)) {
+          errBox.textContent = 'Usuario o contraseña incorrectos.';
+          errBox.classList.remove('hidden');
+          return;
+        }
+        enterApp(matchedUser);
+      }
+
+      async function handleLogout() {
+        if (supabaseClient && sessionToken) {
+          try { await rpcCall('vfm_logout', { p_token: sessionToken }); } catch (err) {}
+        }
+        sessionToken = '';
+        try { sessionStorage.removeItem(SESSION_TOKEN_KEY); } catch (err) {}
+        currentUser = null;
+        if (supabaseClient) {
+          appState = clone(DEFAULT_STATE);
+          selectedVehicleId = '';
+        }
+        document.getElementById('vf-login-password').value = '';
+        document.getElementById('vf-app-shell').classList.add('hidden');
+        document.getElementById('vf-login-screen').classList.remove('hidden');
+        ['vf-matrix-panel', 'vf-stats-panel', 'vf-users-panel'].forEach((id) => {
+          document.getElementById(id).classList.add('hidden');
+        });
+      }
+
+      // =========================================================
+      // EVENTOS
+      // =========================================================
+      function populateDiscountSelects() {
+        const qOpts = ['<option value="0">0% (Tarifa Regular)</option>'];
+        const dOpts = ['<option value="0">0% (Garantía Completa)</option>'];
+        for (let p = 5; p <= 60; p += 5) {
+          qOpts.push(`<option value="${p}">${p}%</option>`);
+          dOpts.push(`<option value="${p}">${p}%</option>`);
+        }
+        document.getElementById('vf-quote-discount').innerHTML = qOpts.join('');
+        document.getElementById('vf-deposit-discount').innerHTML = dOpts.join('');
+      }
+
+      function bindEvents() {
+        populateDiscountSelects();
+
+        // Login
+        document.getElementById('vf-login-form').onsubmit = handleLoginSubmit;
+        document.getElementById('vf-toggle-pass-btn').onclick = () => {
+          const inp = document.getElementById('vf-login-password');
+          const showing = inp.type === 'password';
+          inp.type = showing ? 'text' : 'password';
+          const btn = document.getElementById('vf-toggle-pass-btn');
+          if (btn) {
+            btn.innerHTML = `<i data-lucide="${showing ? 'eye-off' : 'eye'}" class="w-4 h-4"></i>`;
+            if (window.lucide) window.lucide.createIcons();
+          }
+        };
+        document.getElementById('vf-clear-saved-btn').onclick = () => {
+          try { localStorage.removeItem(SAVED_USER_KEY); } catch (err) {}
+          document.getElementById('vf-login-email').value = '';
+          document.getElementById('vf-remember-me').checked = false;
+          showToast('Usuario guardado eliminado.');
+        };
+        document.getElementById('vf-logout-btn').onclick = handleLogout;
+
+        // Scroll rápido a Histórico desde cabecera
+        document.getElementById('vf-hdr-hist-btn').onclick = () => {
+          const el = document.getElementById('vf-history-section');
+          if (el) el.scrollIntoView({ behavior: 'smooth' });
+        };
+
+        // Navegación paneles superiores
+        const closeAllPanels = () => {
+          ['vf-matrix-panel', 'vf-users-panel', 'vf-stats-panel'].forEach((id) => {
+            document.getElementById(id).classList.add('hidden');
+          });
+        };
+        document.getElementById('vf-btn-matrix').onclick = () => {
+          const isOpen = !document.getElementById('vf-matrix-panel').classList.contains('hidden');
+          closeAllPanels();
+          if (!isOpen) openMatrixPanel();
+        };
+        document.getElementById('vf-matrix-close-btn').onclick = () => document.getElementById('vf-matrix-panel').classList.add('hidden');
+        document.getElementById('vf-matrix-toggle-logs').onclick = () => {
+          document.getElementById('vf-mod-logs-box').classList.toggle('hidden');
+        };
+        document.getElementById('vf-matrix-discard-btn').onclick = openMatrixPanel;
+        document.getElementById('vf-matrix-add-veh').onclick = () => {
+          if (!matrixDraft) return;
+          matrixDraft.vehicles.push({
+            id: 'v_' + Date.now(),
+            name: 'Nuevo Vehículo',
+            category: 'Económico',
+            pax: 5,
+            transmission: 'Sincrónica',
+            rates: { baja: 60, alta: 75, carnaval: 75, ssanta: 75, vacaciones: 70 }
+          });
+          renderMatrixTable();
+        };
+
+        document.getElementById('vf-btn-users').onclick = () => {
+          const isOpen = !document.getElementById('vf-users-panel').classList.contains('hidden');
+          closeAllPanels();
+          if (!isOpen) {
+            resetUserForm();
+            document.getElementById('vf-users-panel').classList.remove('hidden');
+          }
+        };
+        document.getElementById('vf-users-close-btn').onclick = () => document.getElementById('vf-users-panel').classList.add('hidden');
+
+        document.getElementById('vf-btn-stats').onclick = () => {
+          const isOpen = !document.getElementById('vf-stats-panel').classList.contains('hidden');
+          closeAllPanels();
+          if (!isOpen) {
+            renderStats();
+            document.getElementById('vf-stats-panel').classList.remove('hidden');
+          }
+        };
+        document.getElementById('vf-stats-close-btn').onclick = () => document.getElementById('vf-stats-panel').classList.add('hidden');
+
+        // Subir Logo
+        document.getElementById('vf-upload-logo-btn').onclick = () => document.getElementById('vf-logo-input').click();
+        document.getElementById('vf-logo-input').onchange = (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = async (ev) => {
+            const newLogo = ev.target.result;
+            if (supabaseClient && sessionToken) {
+              try {
+                await rpcCall('vfm_save_logo', { p_token: sessionToken, p_logo: newLogo });
+              } catch (err) {
+                showToast('No se pudo guardar el logo en Supabase.');
+                return;
+              }
+            }
+            appState.logo = newLogo;
+            saveState();
+            syncLogoEverywhere();
+            showToast('Logo actualizado en todo el cotizador.');
+          };
+          reader.readAsDataURL(file);
+        };
+
+        // Excel
+        document.getElementById('vf-excel-upload-btn').onclick = () => document.getElementById('vf-excel-input').click();
+        document.getElementById('vf-excel-input').onchange = (e) => {
+          const f = e.target.files && e.target.files[0];
+          if (f) handleExcelUpload(f);
+          e.target.value = '';
+        };
+        document.getElementById('vf-excel-template-btn').onclick = downloadExcelTemplate;
+
+        // Guardar Matriz
+        document.getElementById('vf-matrix-save-btn').onclick = async () => {
+          if (!matrixDraft) return;
+          const nextVehicles = clone(matrixDraft.vehicles);
+          const nextMinDays = {
+            baja: Number(document.getElementById('vf-min-baja').value) || 1,
+            alta: Number(document.getElementById('vf-min-alta').value) || 3,
+            carnaval: Number(document.getElementById('vf-min-carnaval').value) || 3,
+            ssanta: Number(document.getElementById('vf-min-ssanta').value) || 3,
+            vacaciones: Number(document.getElementById('vf-min-vacaciones').value) || 3
+          };
+          const nextDeposits = {
+            ecoBaja: Number(document.getElementById('vf-dep-eco-baja').value) || 0,
+            ecoAlta: Number(document.getElementById('vf-dep-eco-alta').value) || 0,
+            preBaja: Number(document.getElementById('vf-dep-pre-baja').value) || 0,
+            preAlta: Number(document.getElementById('vf-dep-pre-alta').value) || 0
+          };
+          const nextFees = {
+            airport: Number(document.getElementById('vf-fee-airport').value) || 0,
+            fuel: Number(document.getElementById('vf-fee-fuel').value) || 0
+          };
+          const nextPolicies = {
+            validity: document.getElementById('vf-policy-validity').value.trim(),
+            requirements: document.getElementById('vf-policy-requirements').value.trim(),
+            lowSeason: document.getElementById('vf-policy-low').value.trim(),
+            highSeason: document.getElementById('vf-policy-high').value.trim()
+          };
+          const logDetail = 'Actualizó la Matriz Tarifaria y Políticas (' + nextVehicles.length + ' vehículos)';
+          const atLabel = formatDateDisplay(new Date());
+
+          if (supabaseClient && sessionToken) {
+            try {
+              await rpcCall('vfm_save_matrix', {
+                p_token: sessionToken,
+                p_vehicles: nextVehicles,
+                p_config: {
+                  excelFilename: appState.excelFilename,
+                  excelSheet: appState.excelSheet,
+                  minDays: nextMinDays,
+                  deposits: nextDeposits,
+                  fees: nextFees,
+                  policies: nextPolicies
+                },
+                p_log_detail: logDetail,
+                p_at_label: atLabel
+              });
+              await refreshBootstrapFromCloud();
+            } catch (err) {
+              showToast('Error al guardar matriz en Supabase: ' + err.message);
+              return;
+            }
+          } else {
+            appState.vehicles = nextVehicles;
+            appState.minDays = nextMinDays;
+            appState.deposits = nextDeposits;
+            appState.fees = nextFees;
+            appState.policies = nextPolicies;
+            appState.modLogs.unshift({ user: currentUser ? currentUser.name : 'Sistema', detail: logDetail, at: atLabel });
+            saveState();
+          }
+
+          if (!appState.vehicles.some((v) => v.id === selectedVehicleId) && appState.vehicles[0]) {
+            selectedVehicleId = appState.vehicles[0].id;
+          }
+          updateHeaderMeta();
+          renderVehiclesGrid();
+          recalculateQuote(true);
+          renderModLogs();
+          showToast('Cambios de la matriz guardados en Supabase.');
+        };
+
+        // Fechas y temporada
+        document.getElementById('vf-date-in').onchange = () => {
+          activeSeason = detectSeasonFromDate(document.getElementById('vf-date-in').value);
+          renderVehiclesGrid();
+          recalculateQuote(false);
+        };
+        document.getElementById('vf-date-out').onchange = () => recalculateQuote(false);
+        document.querySelectorAll('.vf-season-btn').forEach((btn) => {
+          btn.onclick = () => {
+            activeSeason = btn.getAttribute('data-season');
+            renderVehiclesGrid();
+            recalculateQuote(false);
+          };
+        });
+        document.querySelectorAll('.vf-cat-btn').forEach((btn) => {
+          btn.onclick = () => {
+            activeCategory = btn.getAttribute('data-cat');
+            renderVehiclesGrid();
+          };
+        });
+
+        // Inputs de cotización
+        ['vf-delivery-place', 'vf-client-name', 'vf-extra-concept', 'vf-extra-amount', 'vf-include-deposit'].forEach((id) => {
+          const el = document.getElementById(id);
+          el.oninput = () => recalculateQuote(false);
+          el.onchange = () => recalculateQuote(false);
+        });
+        document.getElementById('vf-q-terms').oninput = (e) => {
+          e.target.dataset.userEdited = '1';
+        };
+
+        // Descuentos con Modal CEO / Administración
+        document.getElementById('vf-quote-discount').onchange = (e) => {
+          const val = Number(e.target.value || 0);
+          if (val > 0) {
+            pendingDiscountTarget = 'quote';
+            document.getElementById('vf-discount-modal').classList.remove('hidden');
+          } else {
+            prevQuoteDiscount = 0;
+            recalculateQuote(false);
+          }
+        };
+        document.getElementById('vf-deposit-discount').onchange = (e) => {
+          const val = Number(e.target.value || 0);
+          if (val > 0) {
+            pendingDiscountTarget = 'deposit';
+            document.getElementById('vf-discount-modal').classList.remove('hidden');
+          } else {
+            prevDepositDiscount = 0;
+            recalculateQuote(false);
+          }
+        };
+        document.getElementById('vf-disc-approve').onclick = () => {
+          if (pendingDiscountTarget === 'quote') {
+            prevQuoteDiscount = Number(document.getElementById('vf-quote-discount').value || 0);
+          } else if (pendingDiscountTarget === 'deposit') {
+            prevDepositDiscount = Number(document.getElementById('vf-deposit-discount').value || 0);
+            document.getElementById('vf-include-deposit').checked = true;
+          }
+          pendingDiscountTarget = null;
+          document.getElementById('vf-discount-modal').classList.add('hidden');
+          recalculateQuote(false);
+        };
+        document.getElementById('vf-disc-deny').onclick = () => {
+          if (pendingDiscountTarget === 'quote') {
+            document.getElementById('vf-quote-discount').value = '0';
+            prevQuoteDiscount = 0;
+          } else if (pendingDiscountTarget === 'deposit') {
+            document.getElementById('vf-deposit-discount').value = '0';
+            prevDepositDiscount = 0;
+          }
+          pendingDiscountTarget = null;
+          document.getElementById('vf-discount-modal').classList.add('hidden');
+          recalculateQuote(false);
+        };
+
+        // Idioma y salidas
+        document.getElementById('vf-lang-es').onclick = () => {
+          quoteLang = 'ES';
+          delete document.getElementById('vf-q-terms').dataset.userEdited;
+          recalculateQuote(true);
+        };
+        document.getElementById('vf-lang-en').onclick = () => {
+          quoteLang = 'EN';
+          delete document.getElementById('vf-q-terms').dataset.userEdited;
+          recalculateQuote(true);
+        };
+        document.getElementById('vf-btn-whatsapp').onclick = () => copyToClipboard(buildPlainQuoteText(true), 'Cotización copiada para WhatsApp.');
+        document.getElementById('vf-btn-copy-text').onclick = () => copyToClipboard(buildPlainQuoteText(false), 'Texto de cotización copiado.');
+        document.getElementById('vf-btn-dl-html-es').onclick = () => downloadQuoteHTML('ES');
+        document.getElementById('vf-btn-dl-html-en').onclick = () => downloadQuoteHTML('EN');
+        document.getElementById('vf-btn-dl-pdf').onclick = downloadQuotePDF;
+        document.getElementById('vf-btn-print-profile').onclick = printProfileDocument;
+        document.getElementById('vf-btn-finalize').onclick = finalizeQuote;
+
+        // Histórico filtros
+        document.getElementById('vf-hist-search').oninput = renderHistory;
+        document.getElementById('vf-hist-scope').onchange = renderHistory;
+        document.getElementById('vf-hist-status').onchange = renderHistory;
+        document.getElementById('vf-hist-sort').onchange = renderHistory;
+        document.getElementById('vf-hist-clear-btn').onclick = async () => {
+          if (!hasPerm('delete_history')) return;
+          if (supabaseClient && sessionToken) {
+            try {
+              await rpcCall('vfm_clear_history', { p_token: sessionToken });
+            } catch (err) {
+              showToast('No se pudo limpiar el histórico en Supabase.');
+              return;
+            }
+          }
+          appState.history = [];
+          saveState();
+          updateHeaderMeta();
+          renderHistory();
+          renderStats();
+          showToast('Histórico limpiado.');
+        };
+
+        // Usuarios y Permisos
+        document.getElementById('vf-user-cancel-edit').onclick = resetUserForm;
+        document.getElementById('vf-user-form').onsubmit = async (e) => {
+          e.preventDefault();
+          const editId = document.getElementById('vf-user-edit-id').value;
+          const name = document.getElementById('vf-u-name').value.trim();
+          const role = document.getElementById('vf-u-role').value;
+          const email = document.getElementById('vf-u-email').value.trim().toLowerCase();
+          const canManagePasswords = hasPerm('manage_passwords');
+          const rawPass = (document.getElementById('vf-u-password').value || '').trim();
+          const perms = role === 'Gerente Comercial'
+            ? appState.permissionsCatalog.map((p) => p.key)
+            : getCheckedPermissions();
+
+          if (supabaseClient && sessionToken) {
+            try {
+              const userPayload = {
+                id: editId || ('u_' + Date.now()),
+                name,
+                role,
+                email,
+                permissions: perms
+              };
+              if (canManagePasswords) userPayload.password = rawPass;
+              await rpcCall('vfm_save_user', { p_token: sessionToken, p_user: userPayload });
+              await refreshBootstrapFromCloud();
+              renderUsersTable();
+              renderQuickLoginButtons();
+              populateHistoryScopeUsers();
+              resetUserForm();
+              showToast('Usuario guardado en Supabase.');
+            } catch (err) {
+              showToast('Error al guardar usuario en Supabase: ' + err.message);
+            }
+            return;
+          }
+
+          if (editId) {
+            const idx = appState.users.findIndex((u) => u.id === editId);
+            if (idx >= 0) {
+              const updated = { name, role, email, permissions: perms };
+              if (canManagePasswords) updated.password = rawPass;
+              appState.users[idx] = Object.assign({}, appState.users[idx], updated);
+            }
+          } else {
+            appState.users.push({
+              id: 'u_' + Date.now(),
+              name,
+              role,
+              email,
+              password: canManagePasswords ? rawPass : '',
+              permissions: perms
+            });
+          }
+          saveState();
+          renderUsersTable();
+          renderQuickLoginButtons();
+          populateHistoryScopeUsers();
+          resetUserForm();
+          showToast('Usuario guardado.');
+        };
+
+        // Botones de gestión de catálogo de permisos
+        document.getElementById('vf-perm-create-btn').onclick = () => {
+          document.getElementById('vf-perm-editing-old-key').value = '';
+          document.getElementById('vf-perm-label-input').value = '';
+          document.getElementById('vf-perm-key-input').value = '';
+          document.getElementById('vf-perm-inline-form').classList.remove('hidden');
+        };
+        document.getElementById('vf-perm-edit-mode-btn').onclick = () => {
+          permEditMode = !permEditMode;
+          permDeleteMode = false;
+          renderPermissionsCheckboxes(getCheckedPermissions());
+        };
+        document.getElementById('vf-perm-del-mode-btn').onclick = () => {
+          permDeleteMode = !permDeleteMode;
+          permEditMode = false;
+          renderPermissionsCheckboxes(getCheckedPermissions());
+        };
+        document.getElementById('vf-perm-inline-cancel').onclick = () => {
+          document.getElementById('vf-perm-inline-form').classList.add('hidden');
+        };
+        document.getElementById('vf-perm-inline-save').onclick = async () => {
+          const oldKey = document.getElementById('vf-perm-editing-old-key').value.trim();
+          const label = document.getElementById('vf-perm-label-input').value.trim();
+          if (!label) { showToast('Ingresa el nombre del permiso.'); return; }
+          const rawKey = document.getElementById('vf-perm-key-input').value.trim() || label.toLowerCase().replace(/[^a-z0-9]+/g, '_');
+          const checkedNow = getCheckedPermissions();
+          let nextChecked = checkedNow.slice();
+
+          if (oldKey) {
+            const p = appState.permissionsCatalog.find((x) => x.key === oldKey);
+            if (p) { p.label = label; p.key = rawKey; }
+            appState.users.forEach((u) => {
+              u.permissions = (u.permissions || []).map((k) => (k === oldKey ? rawKey : k));
+            });
+            nextChecked = checkedNow.map((k) => (k === oldKey ? rawKey : k));
+          } else {
+            if (!appState.permissionsCatalog.some((x) => x.key === rawKey)) {
+              appState.permissionsCatalog.push({ key: rawKey, label });
+            }
+            nextChecked.push(rawKey);
+          }
+
+          if (supabaseClient && sessionToken) {
+            try {
+              await rpcCall('vfm_save_permissions_catalog', {
+                p_token: sessionToken,
+                p_catalog: appState.permissionsCatalog
+              });
+              if (oldKey) {
+                for (let i = 0; i < appState.users.length; i++) {
+                  await rpcCall('vfm_save_user', { p_token: sessionToken, p_user: appState.users[i] });
+                }
+              }
+              await refreshBootstrapFromCloud();
+            } catch (err) {
+              showToast('Error al actualizar permisos en Supabase.');
+              return;
+            }
+          } else {
+            saveState();
+          }
+
+          renderPermissionsCheckboxes(nextChecked);
+          document.getElementById('vf-perm-inline-form').classList.add('hidden');
+          renderUsersTable();
+          showToast('Catálogo de permisos actualizado.');
+        };
+      }
+
+      // =========================================================
+      // INICIALIZACIÓN
+      // =========================================================
+      async function init() {
+        initEnamObserver();
+        syncLogoEverywhere();
+        renderQuickLoginButtons();
+        bindEvents();
+
+        try {
+          const saved = JSON.parse(localStorage.getItem(SAVED_USER_KEY) || 'null');
+          if (saved && saved.email) {
+            document.getElementById('vf-login-email').value = saved.email;
+            document.getElementById('vf-remember-me').checked = true;
+          }
+        } catch (err) {}
+
+        if (supabaseClient) {
+          try {
+            const existingToken = sessionStorage.getItem(SESSION_TOKEN_KEY) || '';
+            if (existingToken) {
+              sessionToken = existingToken;
+              await refreshBootstrapFromCloud();
+              enterApp(currentUser);
+            }
+          } catch (err) {
+            sessionToken = '';
+            try { sessionStorage.removeItem(SESSION_TOKEN_KEY); } catch (e) {}
+          }
+        }
+
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      if (document.readyState === 'loading') {
+        window.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
