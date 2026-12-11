@@ -3017,61 +3017,163 @@
             const ws = wb.Sheets[matchedSheetName];
             const matrixRows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
 
-            // 1. Localizar dinámicamente la fila de encabezados (soporta títulos arriba, tildes y distintos nombres)
+            // Expandir celdas combinadas en las primeras 30 filas para leer encabezados dobles/combinados
+            const merges = Array.isArray(ws['!merges']) ? ws['!merges'] : [];
+            merges.forEach((m) => {
+              if (m.s.r >= 30) return;
+              const val = (matrixRows[m.s.r] && matrixRows[m.s.r][m.s.c] !== undefined) ? matrixRows[m.s.r][m.s.c] : '';
+              for (let r = m.s.r; r <= Math.min(m.e.r, 29); r++) {
+                if (!matrixRows[r]) matrixRows[r] = [];
+                for (let c = m.s.c; c <= m.e.c; c++) {
+                  if (matrixRows[r][c] === '' || matrixRows[r][c] === undefined) {
+                    matrixRows[r][c] = val;
+                  }
+                }
+              }
+            });
+
+            // 1. Localizar dinámicamente la fila de encabezados (soporta 1 o 2 filas de encabezado)
             let headerRowIdx = -1;
-            let colMap = {};
+            let dataStartIdx = -1;
+            let combinedHeaders = [];
+            let subHeaders = [];
+
             for (let r = 0; r < Math.min(matrixRows.length, 30); r++) {
               const row = matrixRows[r];
               if (!Array.isArray(row)) continue;
               const norm = row.map((cell) => stripAccents(cell));
               const idxVeh = norm.findIndex((c) => /vehic|modelo|flota|auto|unidad/.test(c));
-              const idxBaja = norm.findIndex((c) => /baja|low|regular/.test(c));
-              const idxAlta = norm.findIndex((c) => /alta|dic|navid|high/.test(c));
-              const idxCarn = norm.findIndex((c) => /carnav/.test(c));
-              const idxSanta = norm.findIndex((c) => /santa|semana|easter/.test(c));
-              const idxVac = norm.findIndex((c) => /vacac|agosto|julio/.test(c));
-              if (idxVeh >= 0 && (idxBaja >= 0 || idxAlta >= 0 || idxCarn >= 0 || idxSanta >= 0 || idxVac >= 0)) {
+              const hasSeason = norm.some((c) => /baja|low|regular|alta|dic|navid|carnav|santa|vacac/.test(c));
+              if (idxVeh >= 0 && hasSeason) {
                 headerRowIdx = r;
-                colMap = {
-                  veh: idxVeh,
-                  cat: norm.findIndex((c) => /categ|tipo|clase/.test(c)),
-                  pax: norm.findIndex((c) => /pax|pasaj|capac/.test(c)),
-                  trans: norm.findIndex((c) => /trans|caja|camb/.test(c)),
-                  baja: idxBaja,
-                  alta: idxAlta,
-                  carnaval: idxCarn,
-                  ssanta: idxSanta,
-                  vacaciones: idxVac
-                };
+                const nextRow = Array.isArray(matrixRows[r + 1]) ? matrixRows[r + 1] : [];
+                const nextNorm = nextRow.map((cell) => stripAccents(cell));
+                const nextIsSubHeader = nextNorm.some((c) => /min|dia|tarif|precio|usd|monto|valor|pax|trans/.test(c)) &&
+                  !nextNorm.some((c) => /arena|arauca|corolla|4runner|refine|sunray/.test(c));
+
+                dataStartIdx = nextIsSubHeader ? (r + 2) : (r + 1);
+                const maxCols = Math.max(norm.length, nextNorm.length);
+                combinedHeaders = [];
+                subHeaders = [];
+                for (let c = 0; c < maxCols; c++) {
+                  const h1 = norm[c] || '';
+                  const h2 = nextIsSubHeader ? (nextNorm[c] || '') : '';
+                  combinedHeaders.push((h1 + ' ' + h2).trim());
+                  subHeaders.push(h2);
+                }
                 break;
               }
             }
 
-            // 2. Parsear vehículos a partir de la fila siguiente al encabezado
-            const parsedVehicles = [];
-            if (headerRowIdx >= 0) {
-              for (let r = headerRowIdx + 1; r < matrixRows.length; r++) {
+            // Auxiliar: obtiene valores numéricos de muestra de una columna en las filas de vehículos
+            const sampleColNumbers = (colIdx) => {
+              if (colIdx < 0 || dataStartIdx < 0) return [];
+              const nums = [];
+              for (let r = dataStartIdx; r < Math.min(matrixRows.length, dataStartIdx + 12); r++) {
                 const row = matrixRows[r];
                 if (!Array.isArray(row)) continue;
-                const rawName = String(row[colMap.veh] != null ? row[colMap.veh] : '').trim();
+                const v = parseMoneyNum(row[colIdx]);
+                if (v > 0) nums.push(v);
+              }
+              return nums;
+            };
+
+            const isMinDaysCol = (colIdx) => {
+              if (colIdx < 0) return false;
+              const h = combinedHeaders[colIdx] || '';
+              if (/min|cant.*dia|dias.*min/.test(h) && !/tarif|precio|usd|monto|valor/.test(h)) return true;
+              const nums = sampleColNumbers(colIdx);
+              return nums.length > 0 && nums.every((n) => n >= 1 && n <= 10);
+            };
+
+            const findSeasonCols = (regex) => {
+              const matches = [];
+              for (let c = 0; c < combinedHeaders.length; c++) {
+                if (regex.test(combinedHeaders[c])) matches.push(c);
+              }
+              if (!matches.length) return { rateCol: -1, minCol: -1 };
+
+              let minCol = matches.find((c) => isMinDaysCol(c));
+              let rateCol = matches.find((c) => c !== minCol && !isMinDaysCol(c));
+
+              if (rateCol === undefined) {
+                const candidate = matches[0];
+                if (isMinDaysCol(candidate)) {
+                  minCol = candidate;
+                  const rightNums = sampleColNumbers(candidate + 1);
+                  if (rightNums.length > 0 && rightNums.some((n) => n >= 15)) {
+                    rateCol = candidate + 1;
+                  } else {
+                    rateCol = candidate;
+                  }
+                } else {
+                  rateCol = candidate;
+                }
+              }
+
+              return {
+                rateCol: rateCol !== undefined ? rateCol : -1,
+                minCol: minCol !== undefined ? minCol : -1
+              };
+            };
+
+            // 2. Parsear vehículos y mínimos de días a partir de dataStartIdx
+            const parsedVehicles = [];
+            let updatedConditionsCount = 0;
+
+            if (headerRowIdx >= 0) {
+              const idxVeh = combinedHeaders.findIndex((c) => /vehic|modelo|flota|auto|unidad/.test(c));
+              const idxCat = combinedHeaders.findIndex((c) => /categ|tipo|clase/.test(c));
+              const idxPax = combinedHeaders.findIndex((c) => /pax|pasaj|capac/.test(c));
+              const idxTrans = combinedHeaders.findIndex((c) => /trans|caja|camb/.test(c));
+
+              const sBaja = findSeasonCols(/baja|low|regular/);
+              const sAlta = findSeasonCols(/alta|dic|navid|high/);
+              const sCarn = findSeasonCols(/carnav/);
+              const sSanta = findSeasonCols(/santa|semana|easter/);
+              const sVac = findSeasonCols(/vacac|agosto|julio/);
+
+              // Extraer mínimos de días si el Excel los trae como columna por temporada
+              const applyDetectedMin = (seasonKey, minCol) => {
+                if (minCol < 0) return;
+                const nums = sampleColNumbers(minCol).filter((n) => n >= 1 && n <= 15);
+                if (nums.length) {
+                  appState.minDays[seasonKey] = Math.round(nums[0]);
+                  updatedConditionsCount++;
+                }
+              };
+              applyDetectedMin('baja', sBaja.minCol);
+              applyDetectedMin('alta', sAlta.minCol);
+              applyDetectedMin('carnaval', sCarn.minCol);
+              applyDetectedMin('ssanta', sSanta.minCol);
+              applyDetectedMin('vacaciones', sVac.minCol);
+
+              for (let r = dataStartIdx; r < matrixRows.length; r++) {
+                const row = matrixRows[r];
+                if (!Array.isArray(row)) continue;
+                const rawName = String(row[idxVeh] != null ? row[idxVeh] : '').trim();
                 const normName = stripAccents(rawName);
-                if (!rawName) continue;
-                // Evitar filas de notas o condiciones al pie de la tabla
-                if (/^(nota|condic|polit|vigenc|garant|depos|recarg|requisit|observ|minimo|total)/.test(normName)) continue;
+                // Requerir al menos 2 letras para descartar filas puramente numéricas (ej. "20", "10")
+                if (!rawName || !/[a-z]{2,}/.test(normName)) continue;
+                if (/^(nota|condic|polit|vigenc|garant|depos|recarg|requisit|observ|minimo|total|subtotal|combust|aeropuerto|traslado|tarifa|vehiculo)/.test(normName)) continue;
 
-                const baja = colMap.baja >= 0 ? parseMoneyNum(row[colMap.baja]) : 0;
-                const alta = colMap.alta >= 0 ? parseMoneyNum(row[colMap.alta]) : 0;
-                const carnaval = colMap.carnaval >= 0 ? parseMoneyNum(row[colMap.carnaval]) : 0;
-                const ssanta = colMap.ssanta >= 0 ? parseMoneyNum(row[colMap.ssanta]) : 0;
-                const vacaciones = colMap.vacaciones >= 0 ? parseMoneyNum(row[colMap.vacaciones]) : 0;
+                const baja = sBaja.rateCol >= 0 ? parseMoneyNum(row[sBaja.rateCol]) : 0;
+                const alta = sAlta.rateCol >= 0 ? parseMoneyNum(row[sAlta.rateCol]) : 0;
+                const carnaval = sCarn.rateCol >= 0 ? parseMoneyNum(row[sCarn.rateCol]) : 0;
+                const ssanta = sSanta.rateCol >= 0 ? parseMoneyNum(row[sSanta.rateCol]) : 0;
+                const vacaciones = sVac.rateCol >= 0 ? parseMoneyNum(row[sVac.rateCol]) : 0;
 
-                // Solo tomar filas que tengan al menos una tarifa numérica > 0
-                if ((baja + alta + carnaval + ssanta + vacaciones) <= 0) continue;
+                // Descartar filas sin tarifas válidas
+                const maxRate = Math.max(baja, alta, carnaval, ssanta, vacaciones);
+                if (maxRate < 15) continue;
 
-                const catRaw = colMap.cat >= 0 ? stripAccents(row[colMap.cat]) : '';
+                const catRaw = idxCat >= 0 ? stripAccents(row[idxCat]) : '';
                 const isPrem = /prem|lujo|suv|van|minibus|4runner|refine|sunray/.test(catRaw || normName);
-                const paxVal = colMap.pax >= 0 ? (parseInt(String(row[colMap.pax]).replace(/\D/g, ''), 10) || 5) : 5;
-                const transRaw = colMap.trans >= 0 ? String(row[colMap.trans] || '').trim() : '';
+                let paxVal = idxPax >= 0 ? (parseInt(String(row[idxPax]).replace(/\D/g, ''), 10) || 0) : 0;
+                if (paxVal < 2 || paxVal > 25) {
+                  paxVal = /sunray|minibus/.test(normName) ? 15 : (/refine|van/.test(normName) ? 7 : 5);
+                }
+                const transRaw = idxTrans >= 0 ? String(row[idxTrans] || '').trim() : '';
                 const transmission = transRaw || (/auto/.test(normName) ? 'Automática' : 'Sincrónica');
 
                 parsedVehicles.push({
@@ -3091,8 +3193,7 @@
               }
             }
 
-            // 3. Leer condiciones/políticas desde hoja CONDICIONES/POLÍTICAS o desde filas de texto
-            let updatedConditionsCount = 0;
+            // 3. Leer condiciones/políticas desde hoja CONDICIONES/POLÍTICAS
             const applyConditionPair = (paramRaw, valRaw) => {
               const param = stripAccents(paramRaw);
               if (!param || valRaw === undefined || valRaw === null || String(valRaw).trim() === '') return;
@@ -3974,3 +4075,4 @@
   </script>
 </body>
 </html>
+        
